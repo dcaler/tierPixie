@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tierPixie DE_P2</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f1f3f6; --text:#1b1f24; --muted:#5f6b7a; --border:#dde2e8;
+  --accent:#2f6fdb; --accent-soft:#e6eefc; --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#b26a00; --warn-soft:#fff2dc;
+  --bad:#c23a3a; --bad-soft:#fde8e8; --infer:#6b4fbb; --infer-soft:#efeafb; --sel:#fff8d6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121417; --panel:#1b1e23; --panel2:#23272e; --text:#e6e9ee; --muted:#9aa4b2; --border:#30353d;
+    --accent:#6b9cff; --accent-soft:#1d2a44; --ok:#4cc27e; --ok-soft:#173326; --warn:#f0b44c; --warn-soft:#3a2c12;
+    --bad:#ff7b7b; --bad-soft:#3d1c1c; --infer:#b39cff; --infer-soft:#2a2342; --sel:#3a3418;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121417; --panel:#1b1e23; --panel2:#23272e; --text:#e6e9ee; --muted:#9aa4b2; --border:#30353d;
+  --accent:#6b9cff; --accent-soft:#1d2a44; --ok:#4cc27e; --ok-soft:#173326; --warn:#f0b44c; --warn-soft:#3a2c12;
+  --bad:#ff7b7b; --bad-soft:#3d1c1c; --infer:#b39cff; --infer-soft:#2a2342; --sel:#3a3418;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:7px;padding:6px 14px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:background .12s,transform .05s}
+button:hover{background:var(--accent-soft)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.1);background:var(--accent)}
+button.btn-infer{background:var(--infer);border-color:var(--infer);color:#fff}
+button.btn-infer:hover{filter:brightness(1.1);background:var(--infer)}
+button.btn-drop{border-color:var(--muted);color:var(--text)}
+button.btn-drop:hover{background:var(--panel2)}
+button.small{padding:4px 10px;font-size:13px}
+button.ghost{border-color:transparent;background:transparent;box-shadow:none}
+nav button,.seg button,.menu .pop button,.tok button{box-shadow:none;font-weight:inherit;color:inherit;border-width:1px}
+.seg button{border-color:var(--border)}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=search],textarea,select{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:6px 8px;width:100%}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+kbd{font:11px var(--mono);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel2);color:var(--muted)}
+.muted{color:var(--muted)} .mono{font-family:var(--mono);font-size:12px}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--border)}
+.hbar{display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.hbar h1{font-size:17px;margin:0;white-space:nowrap}
+.prog{flex:1;min-width:180px;max-width:420px}
+.prog .bar{height:8px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok)}
+.prog small{color:var(--muted)}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav{display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;white-space:nowrap}
+nav button.on{border-bottom-color:var(--accent);font-weight:600}
+.badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600;text-align:center;background:var(--panel2);color:var(--muted)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)} .badge.ok{background:var(--ok-soft);color:var(--ok)}
+main{padding:14px 16px 60px;max-width:1500px;margin:0 auto}
+.intro{background:var(--accent-soft);border:1px solid var(--accent);border-left:6px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:14px;color:var(--text);font-size:15px;line-height:1.5}
+.intro b{color:var(--accent)}
+.dhead{position:sticky;top:var(--hh,94px);z-index:6;background:var(--panel);margin:-16px -16px 12px;padding:14px 16px 12px;border-bottom:1px solid var(--border);border-radius:8px 8px 0 0}
+.decide{display:flex;gap:10px;align-items:center}
+.decide .status{flex:1;min-width:0;padding:7px 12px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.status.match{background:var(--ok-soft);color:var(--ok)} .status.infer{background:var(--infer-soft);color:var(--infer)}
+.status.drop{background:var(--panel2);color:var(--muted)} .status.pending{background:var(--warn-soft);color:var(--warn)}
+.decide .dbtns{display:flex;gap:6px;flex:none}
+.dbtns button.on{border-color:var(--accent);background:var(--accent-soft)}
+details.more{margin-top:14px;border-top:1px solid var(--border);padding-top:8px}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
+.slot .top{justify-content:space-between}
+.slot .right{display:flex;gap:6px;align-items:center;flex:none}
+.split{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:14px;align-items:start}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px}
+.list{position:sticky;top:var(--hh,94px);max-height:calc(100vh - var(--hh,94px) - 16px);display:flex;flex-direction:column}
+.list .tools{padding:10px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:2px 8px;font-size:12px;border-radius:12px}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.items{overflow:auto;flex:1}
+.item{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--border);cursor:pointer}
+.item:hover{background:var(--panel2)} .item.on{background:var(--accent-soft)}
+.item .nm{flex:1;min-width:0;word-break:break-word}
+.item .meta{font-size:11px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none;background:var(--warn)}
+.dot.match{background:var(--ok)} .dot.infer{background:var(--infer)} .dot.drop{background:var(--muted)} .dot.none{background:var(--border)}
+.lv{display:inline-block;font:11px var(--mono);padding:0 4px;border-radius:3px;background:var(--panel2);color:var(--muted);margin-right:3px}
+.detail{padding:16px}
+.detail h2{margin:0 0 4px;font-size:20px;word-break:break-word}
+.section{margin-top:16px}
+.section h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}
+.banner{padding:8px 12px;border-radius:6px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.match{background:var(--ok-soft);color:var(--ok)} .banner.infer{background:var(--infer-soft);color:var(--infer)}
+.banner.drop{background:var(--panel2);color:var(--muted)} .banner.pending{background:var(--warn-soft);color:var(--warn)}
+.cand{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;cursor:pointer;background:var(--panel)}
+.cand{align-items:center;transition:border-color .12s,box-shadow .12s}
+.cand:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.12)} .cand.chosen{border-color:var(--ok);background:var(--ok-soft)}
+.cand .pickbtn{display:inline-block;margin-top:4px;padding:5px 14px;border-radius:7px;border:1.5px solid var(--ok);color:var(--ok);font-weight:600;font-size:13px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cand:hover .pickbtn{background:var(--ok);color:#fff}
+.cand.chosen .pickbtn{background:var(--ok);color:#fff}
+.cand .n{font:12px var(--mono);color:var(--muted);padding-top:2px}
+.cand .why{font-size:12px;color:var(--muted)}
+.score{text-align:right;font-size:13px;font-weight:600;color:var(--muted)}
+.score .sb{height:5px;background:var(--panel2);border-radius:3px;margin-top:4px;overflow:hidden}
+.score .sb i{display:block;height:100%;background:var(--accent)}
+.tier{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:var(--panel2);color:var(--muted);margin-left:4px}
+.tier.ok{background:var(--ok-soft);color:var(--ok)} .tier.off{background:var(--warn-soft);color:var(--warn)}
+.warnline{font-size:12px;color:var(--warn)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.occ{font-size:13px;margin:0;padding-left:18px} .occ li{margin:2px 0}
+.cells{display:flex;flex-direction:column;gap:6px}
+.cellrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.cellrow code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+.tok{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:12px;font-size:12px;margin:2px 4px 2px 0;border:1px solid transparent;max-width:100%}
+.tok.match{background:var(--ok-soft);color:var(--ok)} .tok.infer{background:var(--infer-soft);color:var(--infer)}
+.tok.pending{background:var(--warn-soft);color:var(--warn)} .tok.drop{background:var(--panel2);color:var(--muted);text-decoration:line-through}
+.tok button{border:none;background:none;padding:0 4px;color:inherit;font-size:13px;line-height:1}
+.tok span{overflow:hidden;text-overflow:ellipsis}
+.slotcards{display:flex;flex-direction:column;gap:10px}
+.slot{padding:12px 14px;border-left:4px solid var(--border)}
+.slot.on{border-left-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.slot.st-pending{border-left-color:var(--warn)} .slot.st-filled{border-left-color:var(--ok)} .slot.st-blank,.slot.st-nosug{border-left-color:var(--muted)}
+.slot.on.st-pending,.slot.on.st-filled,.slot.on.st-blank,.slot.on.st-nosug{border-left-color:var(--accent)}
+.slot .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pfx{color:var(--muted)}
+.ctx{font-size:12px;color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1.5px solid var(--accent);border-radius:8px;padding:6px 10px;text-align:left;background:var(--panel);max-width:100%;color:var(--text);font-weight:400}
+.chip:hover{background:var(--accent-soft);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.chip .lbl{font-size:11px;color:var(--muted);display:block}
+.ed{position:relative;margin-top:8px}
+.ac{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-height:320px;overflow:auto}
+.ac div{padding:6px 10px;cursor:pointer;font-size:13px}
+.ac div.hi,.ac div:hover{background:var(--accent-soft)}
+.cluster{padding:12px 14px;margin-bottom:10px}
+.cluster.done{border-color:var(--ok)}
+.mem{display:grid;grid-template-columns:24px 24px 1fr auto;gap:6px;align-items:center;padding:3px 0;font-size:13px}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;font-size:13px}
+th{position:sticky;top:0;background:var(--panel2);font-size:12px;z-index:5}
+td.cellv{cursor:pointer;min-width:160px} td.cellv:hover{background:var(--accent-soft)}
+.orig{font-size:11px;color:var(--muted);margin-top:2px}
+.wl{font-size:12px;color:var(--warn);margin:0;padding-left:14px}
+.tablewrap{overflow:auto;max-height:calc(100vh - var(--hh,94px) - 24px);border:1px solid var(--border);border-radius:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{padding:8px 14px;min-width:120px} .stat b{display:block;font-size:20px}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px}
+.modal{width:min(720px,100%);padding:18px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:6px;z-index:60;font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.menu{position:relative} .menu .pop{position:absolute;right:0;top:110%;background:var(--panel);border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:40;display:flex;flex-direction:column;min-width:220px;padding:4px}
+.menu .pop button{border:none;text-align:left;background:none} .menu .pop button:hover{background:var(--accent-soft)}
+.hidden,.menu .pop.hidden{display:none}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#lock.hidden{display:none}
+#lock form{width:min(380px,100%);padding:28px;display:flex;flex-direction:column;gap:12px}
+#lock h2{margin:0;font-size:22px}
+#lock .err{min-height:0}
+#lock .err:not(:empty){color:var(--bad);background:var(--bad-soft);border:1.5px solid var(--bad);border-radius:7px;padding:8px 12px;font-weight:600;font-size:14px}
+.nostore{display:flex;gap:12px;align-items:flex-start;background:var(--warn-soft);border:1px solid var(--warn);border-left:6px solid var(--warn);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:14.5px}
+button.warnbtn{background:var(--warn);border-color:var(--warn);color:#fff}
+button.warnbtn:hover{filter:brightness(1.1);background:var(--warn)}
+.undonote{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)} .undonote b{color:var(--text)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:stretch}
+.opts .chips{display:contents}
+button.optbtn{padding:6px 14px;font-size:13px}
+button.blankbtn{border:1.5px dashed var(--text);color:var(--text);background:var(--panel2)}
+button.blankbtn:hover{background:var(--border)}
+.current{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.statusp{font-size:12px;font-weight:600;padding:2px 10px;border-radius:10px}
+.statusp.pending{background:var(--warn-soft);color:var(--warn)} .statusp.filled{background:var(--ok-soft);color:var(--ok)}
+.statusp.blank,.statusp.nosug{background:var(--panel2);color:var(--muted)}
+button.stat{text-align:left;color:var(--text);font-weight:400;border:1px solid var(--border);background:var(--panel);padding:8px 14px;min-width:130px;font-size:13px}
+button.stat:hover{border-color:var(--accent);background:var(--panel)}
+button.stat.on{border:2px solid var(--accent);background:var(--accent-soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <h1 id="title">tierPixie</h1>
+    <div class="prog" id="prog"></div>
+    <div class="hbtns">
+      <span class="muted" id="saved" style="font-size:12px;align-self:center"></span>
+      <button id="undoBtn" data-act="undo" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
+      <button class="primary" data-act="export">⬇ Export CSV</button>
+      <div class="menu"><button data-act="menu">⋯</button>
+        <div class="pop hidden" id="menuPop">
+          <button data-act="saveProg">Save progress file (.json)…</button>
+          <button data-act="loadProg">Load progress file…</button>
+          <button data-act="openCsv">Open a different CSV…</button>
+          <button data-act="forgetCode" id="forgetBtn" class="hidden">Forget access code on this device</button>
+          <button data-act="reset" style="color:var(--bad)">Reset all decisions…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="lock" class="hidden"><form class="card" id="lockForm">
+  <h2>🔒 tierPixie · DE_P2</h2>
+  <div class="muted">Enter the access code to open this tool.</div>
+  <input type="password" id="lockPass" placeholder="Access code" autocomplete="current-password">
+  <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lockRemember" checked> Remember on this device</label>
+  <button class="primary" type="submit" id="lockBtn">Unlock</button>
+  <div class="err" id="lockErr"></div>
+</form></div>
+<input type="file" id="fileCsv" accept=".csv,text/csv" class="hidden">
+<input type="file" id="fileProg" accept=".json,application/json" class="hidden">
+
+<script>
+const EMBED = {"code": "DE_P2", "file": "DE_P2.csv", "enc": {"salt": "L90VSo1BFWJOGPvQwCvsHg==", "iv": "xYVvgf21F1tCtMXc", "ct": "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", "iter": 250000}};
+
+/* ---------- utilities ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STOP = new Set(['the','of','for','and','in','on','to','a','an','fur','und','der','die','das','de','des','et','la','le','du','und']);
+const deacc = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = s => deacc(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const key = norm;
+const toks = s => norm(s).split(' ').filter(t => t && !STOP.has(t));
+function initials(s, keepStop){ const w = norm(s).split(' ').filter(Boolean).filter(t => keepStop || !STOP.has(t)); return w.length >= 2 ? w.map(t => t[0]).join('') : ''; }
+function trigrams(s){ const t = ' ' + s + ' ', o = new Set(); for (let i = 0; i < t.length - 2; i++) o.add(t.slice(i, i + 3)); return o; }
+function diceSet(A, B){ if (!A.size || !B.size) return 0; let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return 2 * n / (A.size + B.size); }
+const dice = (a, b) => diceSet(new Set(a), new Set(b));
+function hash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+const isBlank = v => !v || /^\s*(NA|N\/A|null|none|-)?\s*$/i.test(v);
+const PCOL = k => `tier_${k}_parent_name`;
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+function parseCSV(t){
+  const rows = []; let row = [], f = '', q = false, i = 0;
+  while (i < t.length){
+    const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i += 2; continue; } q = false; i++; continue; } f += c; i++; continue; }
+    if (c === '"'){ q = true; i++; continue; }
+    if (c === ','){ row.push(f); f = ''; i++; continue; }
+    if (c === '\r'){ i++; continue; }
+    if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; i++; continue; }
+    f += c; i++;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+
+/* ---------- name features & similarity ---------- */
+function feat(s){
+  s = String(s);
+  const full = norm(s);
+  // split on ':' and keep each segment's bracketed text with it; a segment that is only brackets
+  // (e.g. "BMUV: (Federal Ministry …)") belongs to the segment before it
+  const segs = [];
+  s.split(':').forEach(raw => {
+    const parens = [...raw.matchAll(/\(([^()]*)\)/g)].map(m => m[1].trim());
+    const core = raw.replace(/\([^()]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!core && segs.length) segs[segs.length - 1].parens.push(...parens);
+    else if (core || parens.length) segs.push({ core: core || parens.join(' '), parens });
+  });
+  if (!segs.length) segs.push({ core: s.trim(), parens: [] });
+  const last = segs[segs.length - 1], self = last.core, selfN = norm(self);
+  const shortTok = x => { const n = norm(x); return n && !n.includes(' ') && n.length <= 12 ? n : ''; };
+  const acrS = new Set();   // explicit acronyms: bare token, “(ABC)”, “ABC - …”
+  if (selfN && !selfN.includes(' ') && selfN.length <= 10) acrS.add(selfN);
+  last.parens.forEach(p => { const n = shortTok(p); if (n) acrS.add(n); });
+  const dash = self.match(/^(\S{2,10})\s+[-–]\s+/); if (dash) acrS.add(norm(dash[1]));
+  const acr = new Set(acrS);  // plus acronyms built from initials (3+ letters, to avoid noise)
+  [initials(self, true), initials(self, false)].forEach(x => { if (x.length >= 3) acr.add(x); });
+  const prefixN = [];
+  segs.slice(0, -1).forEach(g => { prefixN.push(norm(g.core)); g.parens.forEach(p => { const n = shortTok(p); if (n) prefixN.push(n); }); });
+  const coreN = norm(segs.map(g => g.core).join(' : '));
+  return { full, selfN, coreN, prefixN, tSelf: toks(self), tFull: toks(s), tri: trigrams(full), triSelf: trigrams(selfN), acr, acrS };
+}
+const featCache = new Map();
+function F(s){ let f = featCache.get(s); if (!f){ f = feat(s); featCache.set(s, f); } return f; }
+
+function sim(p, c){
+  let s = 0, why = '';
+  const up = (v, w) => { if (v > s){ s = v; why = w; } };
+  if (p.full && p.full === c.full) up(1, 'exact name');
+  if (p.coreN && p.coreN === c.coreN) up(0.97, 'same name, ignoring brackets');
+  if (p.selfN && p.selfN === c.selfN) up(0.95, 'same name, ignoring prefix');
+  if (p.full && (p.full === c.selfN || p.selfN === c.full)) up(0.95, 'same name, ignoring prefix');
+  for (const a of p.acr) if (c.acr.has(a)) up(p.acrS.has(a) && c.acrS.has(a) ? 0.92 : 0.86, (c.acrS.has(a) ? 'acronym ' : 'initials ') + a.toUpperCase());
+  up(0.9 * dice(p.tSelf, c.tSelf), 'shared words');
+  up(0.85 * dice(p.tFull, c.tFull), 'shared words');
+  up(0.85 * diceSet(p.tri, c.tri), 'similar spelling');
+  up(0.85 * diceSet(p.triSelf, c.triSelf), 'similar spelling');
+  const child = c.prefixN.some(x => x && (x === p.selfN || x === p.coreN || p.acr.has(x)));
+  if (child) s *= 0.5;
+  return { score: s, why, child };
+}
+
+/* ---------- data ---------- */
+let CODE, FILE, CSVTEXT, HEAD, ROWS, ROWBY, BYID, INST, LEVELS, TIERCOL, HASH, S, UNDO = [];
+const UI = { moreSug: {}, other: {}, det: {}, tab: 1, f1: 'pending', lv1: 'all', q1: '', sel1: null, cq: '', splitEdit: null, f2: 'pending', sel2: 0, f4: 'all', q4: '', modal: null, ac: null };
+const candCache = new Map();
+
+function tierOf(r){ const t = parseInt(r[TIERCOL], 10); return isNaN(t) ? 99 : t; }
+function blankState(){ return { decisions: {}, overrides: {}, blankDone: {}, splits: {}, canon: {}, hSplit: {}, hMerge: [], hConfirmed: {} }; }
+const storeKey = () => `parent-matcher:${CODE}:${HASH}`;
+// Some hosts (e.g. the Dropbox web preview) sandbox the page and block browser storage.
+// Then nothing autosaves, so keep a visible Save button and warn before leaving with unsaved work.
+const STORAGE_OK = (() => { try { localStorage.setItem('__tp', '1'); localStorage.removeItem('__tp'); return true; } catch (e){ return false; } })();
+let UNSAVED = 0, SAVED_TO_FILE = false;
+function writeLocal(){
+  if (!STORAGE_OK) return false;
+  try { localStorage.setItem(storeKey(), JSON.stringify(S)); return true; } catch (e){ return false; }
+}
+function save(){
+  S._ts = Date.now();
+  const local = writeLocal();
+  if (SYNC) return queueSync();
+  if (local){ $('#saved').textContent = 'Autosaved in this browser · ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); return; }
+  UNSAVED++; showSaveState();
+}
+function showSaveState(){
+  if (STORAGE_OK || SYNC) return;
+  $('#saved').innerHTML = `<button class="warnbtn" data-act="saveProg">${UNSAVED ? `⚠ ${UNSAVED} unsaved change${UNSAVED > 1 ? 's' : ''}: save progress` : SAVED_TO_FILE ? '✓ Progress saved to file' : 'Save progress'}</button>`;
+}
+window.addEventListener('beforeunload', ev => { if ((!STORAGE_OK && !SYNC && UNSAVED) || SYNC_PENDING){ ev.preventDefault(); ev.returnValue = ''; } });
+function loadStored(){ try { const v = localStorage.getItem(storeKey()); return v ? Object.assign(blankState(), JSON.parse(v)) : null; } catch (e){ return null; } }
+
+function init(code, file, text){
+  CODE = code; FILE = file; CSVTEXT = text.replace(/^﻿/, '');
+  const t = parseCSV(CSVTEXT);
+  HEAD = t[0].map(h => h.trim());
+  ROWS = t.slice(1).filter(r => r.some(c => c.trim())).map(r => { const o = {}; HEAD.forEach((h, i) => o[h] = (r[i] ?? '').trim()); return o; });
+  TIERCOL = HEAD.find(h => /^tier(_\d)+$/.test(h)) || 'tier_1_2_3';
+  LEVELS = HEAD.map(h => h.match(/^tier_(\d+)_parent_name$/)).filter(Boolean).map(m => +m[1]).sort((a, b) => a - b);
+  ROWBY = {}; ROWS.forEach(r => ROWBY[r.unique_id] = r);
+  INST = ROWS.map(r => ({ id: r.unique_id, name: r.institution_name, tier: tierOf(r), f: feat(r.institution_name) }));
+  BYID = {}; INST.forEach(i => BYID[i.id] = i);
+  HASH = hash(CSVTEXT); candCache.clear(); featCache.clear();
+  S = loadStored() || seedState(file); UNDO = []; UNSAVED = 0; showSaveState();
+  UI.sel1 = null; UI.sel2 = 0;
+  document.title = `tierPixie · ${CODE}`;
+  $('#title').innerHTML = `tierPixie · ${esc(CODE)} <span class="muted" style="font-weight:400;font-size:13px">${esc(FILE)} · ${ROWS.length} institutions</span>`;
+  render();
+}
+
+/* Phase 2: start from the Phase 1 decisions (embedded with the data) */
+let SEED = null;
+function seedState(file){
+  const s = blankState();
+  if (!SEED || file !== EMBED.file) return s;
+  S = s;
+  // Only cells the default splitter would cut differently (splits are keyed by normalised text)
+  SEED.cells.forEach(t => { const want = t.split(';').map(x => x.trim()).filter(Boolean);
+    if (JSON.stringify(splitCell(t)) !== JSON.stringify(want)) S.splits[key(t)] = want; });
+  SEED.infer.forEach(n => S.decisions[key(n)] = { type: 'infer' });
+  SEED.match.forEach(([n, id]) => S.decisions[key(n)] = { type: 'match', id });
+  SEED.blankDone.forEach(sk => S.blankDone[sk] = true);
+  // Phase 1 already settled the spelling of new parents: treat remaining look-alike groups as confirmed
+  clusters().forEach(c => { if (c.members.length > 1) S.hConfirmed[c.sig] = true; });
+  return S;
+}
+
+/* cells → entries ({name} raw text, or {id} direct institution) */
+function splitCell(text){
+  const sp = S.splits[key(text)];
+  if (sp) return sp.slice();
+  const out = [];
+  text.split(';').forEach(seg => {
+    let depth = 0, cur = '';
+    for (const ch of seg){
+      if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (ch === ',' && depth === 0){ out.push(cur); cur = ''; } else cur += ch;
+    }
+    out.push(cur);
+  });
+  const res = [];
+  out.map(x => x.trim()).filter(Boolean).forEach(x => {
+    if (res.length && /^(phase|and|inc|ltd|gmbh|llc)\b|^\d/i.test(x)) res[res.length - 1] += ', ' + x; else res.push(x);
+  });
+  return res;
+}
+function cellParts(r, k){
+  const ov = S.overrides[r.unique_id]?.[k];
+  if (ov) return ov;
+  const v = r[PCOL(k)];
+  if (isBlank(v)) return [];
+  return splitCell(v).map(n => ({ name: n }));
+}
+function resolve(e){
+  if (e.id){ return { status: 'match', id: e.id, name: BYID[e.id]?.name ?? e.id, direct: true }; }
+  const k = key(e.name), d = S.decisions[k];
+  if (!d) return { status: 'pending', name: e.name, key: k };
+  if (d.type === 'match') return { status: 'match', id: d.id, name: BYID[d.id]?.name ?? d.id, via: e.name };
+  if (d.type === 'drop') return { status: 'drop', name: e.name, key: k };
+  return { status: 'infer', name: S.canon[k] ?? e.name, raw: e.name, key: k };
+}
+const rsig = x => x.status === 'match' ? 'id:' + x.id : x.status === 'infer' ? 'n:' + key(x.name) : 'p:' + key(x.name);
+function resolvedCell(r, k){
+  const seen = new Set(), out = [];
+  cellParts(r, k).map(resolve).filter(x => x.status !== 'drop').forEach(x => { const s = rsig(x); if (!seen.has(s)){ seen.add(s); out.push(x); } });
+  return out;
+}
+
+function buildPool(){
+  const pool = new Map();
+  for (const r of ROWS) for (const k of LEVELS) cellParts(r, k).forEach(e => {
+    if (e.id) return;
+    const kk = key(e.name); if (!kk) return;
+    let p = pool.get(kk);
+    if (!p){ p = { key: kk, name: e.name, variants: new Set(), occ: [], levels: new Set() }; pool.set(kk, p); }
+    p.variants.add(e.name); p.occ.push({ id: r.unique_id, k }); p.levels.add(k);
+  });
+  return pool;
+}
+function candidates(name, levels){
+  const ck = name + '§' + [...levels].sort().join(',');
+  if (candCache.has(ck)) return candCache.get(ck);
+  const p = F(name);
+  const out = INST.map(c => { const r = sim(p, c.f); const tierOk = levels.has(c.tier); return { c, ...r, tierOk, rank: r.score + (tierOk ? 0.06 : 0) }; })
+    .filter(x => x.score >= 0.2).sort((a, b) => b.rank - a.rank);
+  candCache.set(ck, out);
+  return out;
+}
+function searchInst(q){
+  q = q.trim(); if (!q) return [];
+  const p = feat(q), nq = norm(q);
+  return INST.map(c => {
+    let s = sim(p, c.f).score;
+    if (nq && norm(c.name).includes(nq)) s = Math.max(s, 0.75);
+    if (c.id.toLowerCase() === q.toLowerCase()) s = 1;
+    return { c, score: s };
+  }).filter(x => x.score > 0.15).sort((a, b) => b.score - a.score).slice(0, 10);
+}
+
+/* ---------- blank-cell suggestions ---------- */
+const SEGSPLIT = /\s*(?:\/|&|,\s*and\s+|,|\s+and\s+)\s*/i;
+const segsOf = name => name.split(':').map(s => s.trim()).filter(Boolean);
+function suggestions(r, k){
+  const t = tierOf(r), id = r.unique_id, out = [], seen = new Set();
+  const push = (entries, label, detail) => {
+    if (!entries.length) return;
+    const sig = entries.map(e => rsig(resolve(e))).sort().join('|');
+    if (seen.has(sig)) return; seen.add(sig); out.push({ entries, label, detail });
+  };
+  const fromSeg = seg => seg.split(SEGSPLIT).map(s => s.trim()).filter(Boolean).map(part => {
+    const b = candidates(part, new Set([k])).find(x => x.c.id !== id && !x.child);
+    return b && b.score >= 0.8 ? { id: b.c.id } : { name: part };
+  });
+  const prefix = segsOf(r.institution_name).slice(0, -1);
+  const idx = prefix.length - (t - k);
+  if (idx >= 0 && idx < prefix.length) push(fromSeg(prefix[idx]), `From name prefix “${prefix[idx]}”`, 'position in the name matches this tier');
+  for (const j of LEVELS){
+    if (j <= k) continue;
+    for (const x of resolvedCell(r, j)){
+      if (x.status !== 'match' || !ROWBY[x.id]) continue;
+      const parts = cellParts(ROWBY[x.id], k);
+      if (parts.length) push(parts.map(e => ({ ...e })), `Inherited from ${x.id}`, `its tier_${k} parent (it is this row’s tier_${j} parent)`);
+    }
+  }
+  if (prefix.length){
+    const sp = (idx >= 0 ? prefix.slice(0, idx + 1) : prefix).map(norm);
+    const counts = new Map();
+    for (const o of ROWS){
+      if (o === r) continue;
+      const op = segsOf(o.institution_name).slice(0, -1).map(norm);
+      if (op.length < sp.length || sp.some((s, i) => s !== op[i])) continue;
+      const parts = cellParts(o, k); if (!parts.length) continue;
+      const sig = parts.map(e => rsig(resolve(e))).sort().join('|');
+      const c = counts.get(sig) || { n: 0, parts }; c.n++; counts.set(sig, c);
+    }
+    [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 3)
+      .forEach(c => push(c.parts.map(e => ({ ...e })), `Used by ${c.n} similar row${c.n > 1 ? 's' : ''}`, `rows also named “${sp.join(': ')}: …”`));
+  }
+  prefix.forEach((seg, i) => { if (i !== idx) push(fromSeg(seg), `Other prefix “${seg}”`, 'lower confidence'); });
+  return out;
+}
+function blankSlots(){
+  const out = [];
+  for (const r of ROWS){
+    const t = tierOf(r);
+    for (const k of [...LEVELS].reverse()){   // closest parent first: filling it unlocks “inherited” suggestions above it
+      if (k >= t || !isBlank(r[PCOL(k)])) continue;
+      const sk = r.unique_id + '|' + k, ov = S.overrides[r.unique_id]?.[k];
+      const sug = suggestions(r, k);
+      const status = ov ? (ov.length ? 'filled' : 'blank') : S.blankDone[sk] ? 'blank' : sug.length ? 'pending' : 'nosug';
+      out.push({ r, k, sk, sug, status });
+    }
+  }
+  return out;
+}
+
+/* ---------- harmonising inferred names ---------- */
+function related(a, b){
+  if (a.coreN && a.coreN === b.coreN) return true;
+  if (a.selfN && a.selfN === b.selfN) return true;
+  for (const x of a.acr) if (b.acr.has(x)) return true;
+  if (dice(a.tFull, b.tFull) >= 0.75) return true;
+  if (diceSet(a.tri, b.tri) >= 0.8) return true;
+  return false;
+}
+function clusters(pool){
+  pool = pool || buildPool();
+  const inf = [...pool.values()].filter(p => S.decisions[p.key]?.type === 'infer');
+  const par = {}; inf.forEach(p => par[p.key] = p.key);
+  const find = x => par[x] === x ? x : (par[x] = find(par[x]));
+  const uni = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  for (let i = 0; i < inf.length; i++) for (let j = i + 1; j < inf.length; j++){
+    const a = inf[i], b = inf[j];
+    if (S.hSplit[a.key] || S.hSplit[b.key]) continue;
+    if (related(F(a.name), F(b.name))) uni(a.key, b.key);
+  }
+  S.hMerge.forEach(([a, b]) => { if (par[a] && par[b]) uni(a, b); });
+  const g = new Map();
+  inf.forEach(p => { const r = find(p.key); if (!g.has(r)) g.set(r, []); g.get(r).push(p); });
+  return [...g.values()].map(members => {
+    members.sort((a, b) => b.occ.length - a.occ.length || b.name.length - a.name.length);
+    const sig = members.map(m => m.key).sort().join('§');
+    const canons = new Set(members.map(m => S.canon[m.key] ?? m.name));
+    const current = canons.size === 1 ? [...canons][0] : members[0].name;
+    return { sig, members, current, done: members.length < 2 || !!S.hConfirmed[sig] };
+  }).sort((a, b) => b.members.length - a.members.length || a.current.localeCompare(b.current));
+}
+
+/* ---------- validation ---------- */
+function warnings(r){
+  const w = [], t = tierOf(r), lv = {};
+  LEVELS.forEach(k => lv[k] = resolvedCell(r, k));
+  for (const k of LEVELS){
+    if (lv[k].some(x => x.status === 'pending')) w.push(`tier_${k}: name not yet decided`);
+    if (lv[k].length && k >= t) w.push(`tier_${k} parent given for a tier-${t} institution`);
+    lv[k].forEach(x => {
+      if (x.status !== 'match') return;
+      if (x.id === r.unique_id) w.push(`tier_${k}: points to itself`);
+      else if (BYID[x.id] && BYID[x.id].tier !== k) w.push(`tier_${k} parent ${x.id} is a tier-${BYID[x.id].tier} institution`);
+    });
+    if (k < t && !lv[k].length && isBlank(r[PCOL(k)]) && !S.overrides[r.unique_id]?.[k] && !S.blankDone[r.unique_id + '|' + k] && suggestions(r, k).length) w.push(`tier_${k}: blank, suggestion not reviewed`);
+  }
+  for (const j of LEVELS) for (const x of lv[j]){
+    if (x.status !== 'match' || !ROWBY[x.id] || x.id === r.unique_id) continue;
+    for (const i of LEVELS){
+      if (i >= j) continue;
+      const mine = new Set(lv[i].map(rsig)), theirs = new Set(resolvedCell(ROWBY[x.id], i).map(rsig));
+      if (mine.size && theirs.size && (mine.size !== theirs.size || [...mine].some(s => !theirs.has(s))))
+        w.push(`tier_${i} differs from the tier_${i} parent of ${x.id}`);
+    }
+  }
+  return w;
+}
+
+/* ---------- state changes ---------- */
+function act(fn){
+  UNDO.push(JSON.stringify(S)); if (UNDO.length > 300) UNDO.shift();
+  fn(); save(); render();
+}
+function undo(){ if (!UNDO.length) return toast('Nothing to undo'); S = JSON.parse(UNDO.pop()); save(); render(); toast('Undone'); }
+function setOverride(rowId, k, entries){ (S.overrides[rowId] ||= {})[k] = entries; }
+function clearOverride(rowId, k){ if (S.overrides[rowId]){ delete S.overrides[rowId][k]; if (!Object.keys(S.overrides[rowId]).length) delete S.overrides[rowId]; } }
+
+/* ---------- rendering ---------- */
+function stats(){
+  const pool = buildPool(), names = [...pool.values()];
+  const p1 = names.filter(n => !S.decisions[n.key]).length;
+  const bs = blankSlots(), p2 = bs.filter(b => b.status === 'pending').length;
+  const cl = clusters(pool), p3 = cl.filter(c => !c.done).length;
+  const total = names.length + bs.filter(b => b.status !== 'nosug').length + cl.filter(c => c.members.length > 1).length;
+  return { pool, names, bs, cl, p1, p2, p3, total, done: total - p1 - p2 - p3 };
+}
+let ST;
+function render(){
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+  const a = document.activeElement, fid = a && a.id, ss = a && a.selectionStart;
+  ST = stats();
+  const pct = ST.total ? Math.round(100 * ST.done / ST.total) : 100;
+  $('#prog').innerHTML = `<div class="bar"><i style="width:${pct}%"></i></div><small>${ST.done} of ${ST.total} decisions made (${pct}%)${ST.p1 + ST.p2 + ST.p3 === 0 ? ' · all done, ready to export' : ''}</small>`;
+  $('#undoBtn').disabled = !UNDO.length;
+  const nw = ROWS.filter(r => warnings(r).length).length;
+  const tabs = [[1, 'Match parent names', ST.p1], [2, 'Fill blank parents', ST.p2], [3, 'Harmonise new parents', ST.p3], [4, 'Review & export', nw]];
+  $('#tabs').innerHTML = tabs.map(([n, l, c]) => `<button data-act="tab" data-v="${n}" class="${UI.tab === n ? 'on' : ''}">${n}. ${l} <span class="badge ${c ? 'warn' : 'ok'}">${c ? c : '✓'}</span></button>`).join('');
+  const m = $('#main');
+  m.innerHTML = UI.tab === 1 ? renderMatch() : UI.tab === 2 ? renderBlanks() : UI.tab === 3 ? renderHarm() : renderReview();
+  if (!STORAGE_OK && !SYNC && !UI.noStoreDismissed) m.insertAdjacentHTML('afterbegin', `<div class="nostore"><div><b>This page can’t autosave here.</b> The site hosting it (for example the Dropbox web preview) blocks browser storage. Click <b>Save progress</b> (top right) regularly to download a progress file. Next time, open the tool and use <b>⋯ → Load progress file</b> to carry on. For automatic saving, download the .html file and open it from your computer instead.</div><button class="small btn-drop" data-act="dismissNoStore" style="white-space:nowrap">Got it</button></div>`);
+  $('#modal').innerHTML = UI.modal ? renderModal() : '';
+  if (fid){ const e = document.getElementById(fid); if (e){ e.focus(); try { if (ss != null) e.setSelectionRange(ss, ss); } catch (_){} } }
+  const on = document.querySelector('.item.on, .slot.on');
+  if (on && UI.scroll){ on.scrollIntoView({ block: 'nearest' }); UI.scroll = false; }
+}
+
+function tierBadge(t, expected){
+  const ok = expected.has(t);
+  return `<span class="tier ${ok ? 'ok' : expected.size ? 'off' : ''}" title="${ok ? 'expected tier' : 'not the expected tier'}">tier ${t}</span>`;
+}
+function tokHTML(x, rm){
+  const cls = x.status;
+  let label = x.status === 'match' ? `${x.id} · ${x.name}` : x.status === 'infer' ? `${x.name} (new)` : x.status === 'pending' ? `${x.name} (undecided)` : x.name;
+  const title = x.status === 'match' ? (x.via ? `matched via “${x.via}”` : 'picked directly') : x.status === 'infer' ? `inferred parent${x.raw && x.raw !== x.name ? ` (written “${x.raw}”)` : ''}` : x.status === 'pending' ? 'decide this name in tab 1' : 'dropped';
+  return `<span class="tok ${cls}" title="${esc(title)}"><span>${esc(label)}</span>${rm != null ? `<button data-act="rmEntry" ${rm} title="remove">×</button>` : ''}</span>`;
+}
+
+/* tab 1 */
+function nameStatus(k){ const d = S.decisions[k]; return d ? d.type : 'pending'; }
+function visibleNames(){
+  const q = norm(UI.q1);
+  return ST.names.filter(n => {
+    const st = nameStatus(n.key);
+    if (UI.f1 === 'pending' && st !== 'pending') return false;
+    if (UI.f1 === 'decided' && st === 'pending') return false;
+    if (UI.lv1 !== 'all' && !n.levels.has(+UI.lv1)) return false;
+    if (q && !norm([...n.variants].join(' ')).includes(q)) return false;
+    return true;
+  }).sort((a, b) => Math.min(...a.levels) - Math.min(...b.levels) || b.occ.length - a.occ.length || a.name.localeCompare(b.name));
+}
+function renderMatch(){
+  const list = visibleNames();
+  if (UI.sel1 && !ST.pool.has(UI.sel1)) UI.sel1 = null;
+  if (!UI.sel1 || (!list.find(n => n.key === UI.sel1) && UI.f1 !== 'all' && !UI.keep)) UI.sel1 = list[0]?.key ?? UI.sel1;
+  UI.keep = false;
+  const pend = ST.names.filter(n => nameStatus(n.key) === 'pending');
+  const exact = pend.filter(n => { const c = candidates(n.name, n.levels); return c[0] && c[0].score >= 0.95 && c[0].tierOk && !c[0].child && !(c[1] && c[1].score >= 0.95); });
+  const low = pend.filter(n => { const c = candidates(n.name, n.levels); return !c[0] || c[0].score < 0.45; });
+  const cnt = f => ST.names.filter(n => f === 'all' || (f === 'pending') === (nameStatus(n.key) === 'pending')).length;
+  return `<div class="intro"><b>Phase 2.</b> This file starts from the Phase 1 results: every name is already decided. Check the decisions and change any that are wrong.</div><div class="intro">Each name below appears in a <b>parent column</b>. For each one, click the institution in this file that it refers to, or choose <b>No match</b> if the parent isn’t listed (it will be added as a new parent). Your choice applies everywhere the name is used. <span class="undonote">Made a mistake? Press <b>Ctrl+Z</b> (<b>⌘Z</b> on a Mac) to undo.</span></div>
+  <div class="split">
+    <div class="card list">
+      <div class="tools">
+        <input type="search" id="q1" placeholder="Filter names…" value="${esc(UI.q1)}">
+        <div class="seg">${['pending', 'decided', 'all'].map(f => `<button data-act="f1" data-v="${f}" class="${UI.f1 === f ? 'on' : ''}">${f[0].toUpperCase() + f.slice(1)} ${cnt(f)}</button>`).join('')}</div>
+        ${exact.length || low.length ? `<div class="seg">${exact.length ? `<button data-act="bulkExact" title="Pending names whose best candidate is an exact name match of the expected tier">✓ Accept ${exact.length} exact match${exact.length > 1 ? 'es' : ''}</button>` : ''}${low.length ? `<button data-act="bulkLow" title="Pending names whose best candidate scores under 45%">∅ ${low.length} with no plausible match → new</button>` : ''}</div>` : ''}
+      </div>
+      <div class="items">${list.length ? list.map(n => {
+        const st = nameStatus(n.key), d = S.decisions[n.key];
+        const sub = st === 'match' ? `→ ${d.id} · ${BYID[d.id]?.name ?? ''}` : st === 'infer' ? `new parent${S.canon[n.key] && S.canon[n.key] !== n.name ? ' → ' + S.canon[n.key] : ''}` : st === 'drop' ? 'dropped' : (() => { const c = candidates(n.name, n.levels)[0]; return c ? `best: ${c.c.id} (${Math.round(c.score * 100)}%)` : 'no candidates'; })();
+        return `<div class="item ${n.key === UI.sel1 ? 'on' : ''}" data-act="sel1" data-k="${esc(n.key)}"><span class="dot ${st}"></span><div class="nm">${esc(n.name)}<div class="meta">${[...n.levels].sort().map(l => `<span class="lv">t${l}</span>`).join('')}×${n.occ.length} · ${esc(sub)}</div></div></div>`;
+      }).join('') : `<div class="empty">${UI.f1 === 'pending' ? '🎉 No pending names. Switch to “All” to review your decisions.' : 'Nothing matches.'}</div>`}</div>
+    </div>
+    <div class="card detail">${UI.sel1 && ST.pool.get(UI.sel1) ? renderNameDetail(ST.pool.get(UI.sel1)) : '<div class="empty">Select a name on the left.</div>'}</div>
+  </div>`;
+}
+function renderNameDetail(n){
+  const d = S.decisions[n.key], st = nameStatus(n.key);
+  const levels = n.levels;
+  const byLevel = LEVELS.filter(l => levels.has(l)).map(l => `tier_${l} parent ×${n.occ.filter(o => o.k === l).length}`).join(', ');
+  const hasExpected = INST.some(c => levels.has(c.tier));
+  let cands;
+  if (UI.cq.trim()) cands = searchInst(UI.cq).map(x => ({ ...x, ...sim(F(n.name), x.c.f), score: x.score, tierOk: levels.has(x.c.tier) }));
+  else cands = candidates(n.name, levels).filter(x => x.score >= 0.35).slice(0, 6);
+  const banner = st === 'match' ? `<div class="banner match">✓ Matched to <b>${esc(d.id)}</b> · ${esc(BYID[d.id]?.name ?? '?')} <button class="small" data-act="clear">Clear (U)</button></div>`
+    : st === 'infer' ? `<div class="banner infer">∅ No match: will be inferred as a new parent${S.canon[n.key] && S.canon[n.key] !== n.name ? ` (harmonised to “${esc(S.canon[n.key])}”)` : ''} <button class="small" data-act="clear">Clear (U)</button></div>`
+    : st === 'drop' ? `<div class="banner drop">✕ Dropped: not treated as a parent <button class="small" data-act="clear">Clear (U)</button></div>`
+    : `<div class="banner pending">Undecided</div>`;
+  const occRows = n.occ.map(o => `<li><span class="lv">tier_${o.k}</span> <span class="mono">${esc(o.id)}</span> ${esc(ROWBY[o.id].institution_name)} <span class="tier">tier ${tierOf(ROWBY[o.id])}</span></li>`).join('');
+  const cellTexts = [...new Set(n.occ.map(o => ROWBY[o.id][PCOL(o.k)]).filter(v => !isBlank(v)))];
+  const statusText = st === 'match' ? `✓ Matched: ${d.id} · ${BYID[d.id]?.name ?? '?'}`
+    : st === 'infer' ? `New parent (not in this file)${S.canon[n.key] && S.canon[n.key] !== n.name ? ` → “${S.canon[n.key]}”` : ''}`
+    : st === 'drop' ? 'Dropped: not a parent' : 'Undecided: click a match below, or choose';
+  return `<div class="dhead">
+      <div class="decide">
+        <div class="status ${st}" title="${esc(statusText)}">${esc(statusText)}</div>
+        <div class="dbtns">
+          <button data-act="infer" class="btn-infer">∅ No match: new parent</button>
+          <button data-act="drop" class="btn-drop" title="For junk such as URLs or notes">Not a parent</button>
+          ${st === 'pending' ? '' : '<button class="btn-drop" data-act="clear">↶ Undo</button>'}
+        </div>
+      </div>
+      <h2 style="margin-top:12px">${esc(n.name)}</h2>
+      <div class="muted" style="font-size:13px">Used as ${byLevel} · should match a <b>tier-${[...levels].sort().join('/')}</b> institution${n.variants.size > 1 ? ` · also written ${[...n.variants].filter(v => v !== n.name).map(v => `“${esc(v)}”`).join(', ')}` : ''}</div>
+      ${hasExpected ? '' : '<div class="warnline">No institutions of that tier in this file, so it is probably a new parent. Check below anyway.</div>'}
+    </div>
+    <input type="search" id="cq" placeholder="Search all ${INST.length} institutions…" value="${esc(UI.cq)}" style="margin-bottom:10px">
+    ${cands.length ? cands.map(x => `<div class="cand ${d?.type === 'match' && d.id === x.c.id ? 'chosen' : ''}" data-act="pick" data-id="${esc(x.c.id)}">
+        <div><div><span class="mono">${esc(x.c.id)}</span> ${esc(x.c.name)} ${tierBadge(x.c.tier, levels)}</div>
+          <div class="why">${esc(x.why || '')}${ROWBY[x.c.id] ? ' · parents: ' + esc(LEVELS.map(l => ROWBY[x.c.id][PCOL(l)]).filter(v => !isBlank(v)).join(' › ') || 'none') : ''}</div>
+          ${x.child ? `<div class="warnline">Looks like a sub-unit of “${esc(n.name)}”, not the same thing</div>` : ''}
+          ${n.occ.some(o => o.id === x.c.id) ? `<div class="warnline">This is one of the rows that uses this name</div>` : ''}</div>
+        <div class="score">${Math.round(x.score * 100)}% match<br><span class="pickbtn">${d?.type === 'match' && d.id === x.c.id ? '✓ Matched' : 'Match'}</span></div>
+      </div>`).join('') : `<div class="muted">No similar institutions found. Try the search box.</div>`}
+    <details class="more" id="det-occ" ${UI.det['det-occ'] ? 'open' : ''}><summary>Where it appears (${n.occ.length})</summary><ul class="occ">${occRows}</ul></details>
+    <details class="more" id="det-cells" ${UI.det['det-cells'] || UI.splitEdit ? 'open' : ''}><summary>Original cells (fix how a cell is split into parents)</summary><div class="cells" style="margin-top:6px">${cellTexts.map(ct => UI.splitEdit === ct
+      ? `<div><div class="muted" style="font-size:12px">One parent per line. Applies to every cell with exactly this text.</div><textarea id="splitTa" rows="4">${esc(splitCell(ct).join('\n'))}</textarea>
+           <div class="actions"><button class="primary small" data-act="saveSplit">Save split</button><button class="small" data-act="cancelSplit">Cancel</button>${S.splits[key(ct)] ? '<button class="small" data-act="autoSplit">Back to automatic</button>' : ''}</div></div>`
+      : `<div class="cellrow"><code>${esc(ct)}</code> → ${splitCell(ct).map(p => `<span class="tok ${key(p) === n.key ? 'pending' : 'drop'}" style="text-decoration:none">${esc(p)}</span>`).join('')} <button class="small ghost" data-act="editSplit" data-cell="${esc(ct)}">Edit split</button></div>`).join('')}</div></details>`;
+}
+function nextPendingAfter(k){
+  const list = visibleNames().filter(n => nameStatus(n.key) === 'pending');
+  const all = visibleNames(); const i = all.findIndex(n => n.key === k);
+  return all.slice(i + 1).find(n => nameStatus(n.key) === 'pending' && n.key !== k)?.key ?? list.find(n => n.key !== k)?.key ?? k;
+}
+function decide(dec){
+  const k = UI.sel1; if (!k) return;
+  const nx = nextPendingAfter(k);
+  act(() => { if (dec) S.decisions[k] = dec; else delete S.decisions[k]; });
+  if (dec){ UI.sel1 = nx; UI.cq = ''; UI.keep = true; UI.scroll = true; render(); }
+}
+
+/* tab 2 */
+function visibleSlots(){ return ST.bs.filter(b => UI.f2 === 'all' || b.status === UI.f2); }
+function slotEditor(rowId, k, sk){
+  const r = ROWBY[rowId];
+  const entries = cellParts(r, k);
+  const toks = entries.map((e, i) => tokHTML(resolve(e), `data-sk="${esc(sk)}" data-i="${i}"`)).join('');
+  const acOpen = UI.ac && UI.ac.sk === sk && UI.ac.q.trim();
+  let ac = '';
+  if (acOpen){
+    const res = searchInst(UI.ac.q);
+    const items = res.map(x => ({ id: x.c.id, html: `<span class="mono">${esc(x.c.id)}</span> ${esc(x.c.name)} <span class="tier">tier ${x.c.tier}</span>` }));
+    items.push({ name: UI.ac.q.trim(), html: `＋ New / unlisted parent: “${esc(UI.ac.q.trim())}”` });
+    UI.ac.items = items; UI.ac.hi = Math.min(UI.ac.hi ?? 0, items.length - 1);
+    ac = `<div class="ac">${items.map((it, i) => `<div class="${i === UI.ac.hi ? 'hi' : ''}" data-act="acPick" data-sk="${esc(sk)}" data-i="${i}">${it.html}</div>`).join('')}</div>`;
+  }
+  return `<div class="ed"><div>${toks ? '<span class="muted" style="font-size:12px">Current: </span>' + toks : ''}</div>
+    <input type="text" id="ac-${esc(sk)}" class="acin" data-sk="${esc(sk)}" placeholder="Search for another parent, or type a new name…" value="${esc(UI.ac && UI.ac.sk === sk ? UI.ac.q : '')}" autocomplete="off" style="margin-top:4px">${ac}</div>`;
+}
+function rowContext(r, skipK){
+  return LEVELS.filter(l => l !== skipK).map(l => { const v = resolvedCell(r, l); return `tier_${l}: ${v.length ? v.map(x => x.status === 'match' ? x.id + ' ' + x.name : x.name).join('; ') : '—'}`; }).join(' · ');
+}
+function nameWithPrefix(name){
+  const s = name.split(':'); if (s.length < 2) return esc(name);
+  return `<span class="pfx">${esc(s.slice(0, -1).join(':'))}:</span><b>${esc(s[s.length - 1])}</b>`;
+}
+function renderBlanks(){
+  const list = visibleSlots();
+  if (UI.sel2 >= list.length) UI.sel2 = Math.max(0, list.length - 1);
+  const c = s => ST.bs.filter(b => s === 'all' || b.status === s).length;
+  const labels = { pending: 'To do', filled: 'Filled', blank: 'Left blank', nosug: 'No suggestion', all: 'All' };
+  return `<div class="intro">Each card is a parent cell that is <b>empty</b> even though the institution’s tier says it should have a parent. Click a <b>suggestion</b>, click <b>Other…</b> to search for a different parent, or click <b>Leave blank</b>. <span class="undonote">Made a mistake? Press <b>Ctrl+Z</b> (<b>⌘Z</b> on a Mac) to undo.</span></div>
+  <div class="seg" style="margin-bottom:10px">${Object.keys(labels).map(s => `<button data-act="f2" data-v="${s}" class="${UI.f2 === s ? 'on' : ''}">${labels[s]} ${c(s)}</button>`).join('')}</div>
+  <div class="slotcards">${list.length ? list.map(b => {
+    const { r, k, sk } = b;
+    const known = LEVELS.filter(l => l !== k).map(l => { const v = resolvedCell(r, l); return v.length ? `tier_${l}: ` + v.map(x => x.status === 'match' ? x.id : x.name).join('; ') : null; }).filter(Boolean).join(' · ');
+    const shown = UI.moreSug[sk] ? b.sug : b.sug.slice(0, 2);
+    let body;
+    if (b.status === 'filled' || b.status === 'blank'){
+      const toks = cellParts(r, k).map((e, i) => tokHTML(resolve(e), `data-sk="${esc(sk)}" data-i="${i}"`)).join('');
+      body = `<div class="current">${b.status === 'filled' ? 'Filled with: ' + toks : '<span class="muted">Left blank.</span>'}<button class="small btn-drop" data-act="resetSlot" data-sk="${esc(sk)}">Change</button></div>`;
+    } else {
+      body = `<div class="opts">${shown.map((s, j) => `<button class="chip" data-act="chip" data-sk="${esc(sk)}" data-i="${j}"><span class="lbl">${esc(s.label)}</span>${s.entries.map(e => tokHTML(resolve(e))).join('')}</button>`).join('')}
+          ${b.sug.length > shown.length ? `<button class="optbtn ghost" data-act="moreSug" data-sk="${esc(sk)}">+${b.sug.length - shown.length} more</button>` : ''}
+          <button class="optbtn" data-act="other" data-sk="${esc(sk)}">✎ Other…</button>
+          <button class="optbtn blankbtn" data-act="leaveBlank" data-sk="${esc(sk)}">∅ Leave blank</button></div>
+        ${UI.other[sk] ? slotEditor(r.unique_id, k, sk) : ''}`;
+    }
+    const stl = { pending: 'to do', filled: 'filled', blank: 'left blank', nosug: 'no suggestion' }[b.status];
+    return `<div class="card slot st-${b.status}">
+      <div class="top"><div><span class="mono">${esc(r.unique_id)}</span> <span class="tier">tier ${tierOf(r)}</span> ${nameWithPrefix(r.institution_name)}</div>
+        <div class="right"><span class="statusp ${b.status}">${stl}</span></div></div>
+      <div class="ctx">Needs a <b style="color:var(--text)">tier_${k} parent</b>${known ? ' · already has ' + esc(known) : ''}</div>
+      ${body}
+    </div>`;
+  }).join('') : `<div class="card empty">${UI.f2 === 'pending' ? '🎉 Nothing left to do here.' : 'Nothing here.'}</div>`}</div>`;
+}
+
+/* tab 3 */
+function renderHarm(){
+  const cl = ST.cl, groups = cl.filter(c => c.members.length > 1), singles = cl.filter(c => c.members.length === 1);
+  const opts = cl.map(c => `<option value="${esc(c.members[0].key)}">${esc(c.current)}</option>`).join('');
+  return `<div class="intro">These parents are <b>not in this file</b> and will be added as new parents. Names that look like the same body are grouped. Choose <b>one spelling</b> for each group, and untick any name that doesn’t belong. <span class="undonote">Made a mistake? Press <b>Ctrl+Z</b> (<b>⌘Z</b> on a Mac) to undo.</span></div>
+  ${!cl.length ? `<div class="card empty">No inferred parents yet. Mark names as “No match” in tab 1 first.</div>` : ''}
+  ${groups.length ? `<h3 class="muted" style="font-size:12px;text-transform:uppercase">Possible variants (${groups.length})</h3>` : ''}
+  ${groups.map(g => `<div class="card cluster ${g.done ? 'done' : ''}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${g.done ? '✓ ' : ''}Use one spelling for these ${g.members.length} names:</b></div>
+    ${g.members.map(m => `<div class="mem"><input type="checkbox" checked data-act="hOut" data-k="${esc(m.key)}" title="Untick: not the same body">
+      <input type="radio" name="r-${esc(g.sig)}" ${g.current === (S.canon[m.key] ?? m.name) && g.current === m.name ? 'checked' : ''} data-act="hCanon" data-sig="${esc(g.sig)}" data-v="${esc(m.name)}" title="Use this spelling">
+      <span>${esc(m.name)}</span><span class="muted" style="font-size:12px">${[...m.levels].sort().map(l => `<span class="lv">t${l}</span>`).join('')}×${m.occ.length}</span></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="hc-${esc(g.sig)}" data-sig="${esc(g.sig)}" class="hcustom" placeholder="…or type a custom spelling and press Enter" value="${esc(g.members.some(m => m.name === g.current) ? '' : g.current)}" style="flex:1;min-width:220px">
+      <button class="${g.done ? 'small' : 'primary small'}" data-act="hConfirm" data-sig="${esc(g.sig)}">${g.done ? 'Confirmed' : `Confirm “${esc(g.current)}”`}</button>
+    </div></div>`).join('')}
+  ${singles.length ? `<h3 class="muted" style="font-size:12px;text-transform:uppercase;margin-top:18px">Other new parents (${singles.length})</h3>
+  <div class="tablewrap"><table><thead><tr><th>Name as written</th><th>Used</th><th>Output spelling</th><th>Merge into…</th></tr></thead><tbody>
+  ${singles.map(g => { const m = g.members[0]; return `<tr><td>${esc(m.name)}</td><td>${[...m.levels].sort().map(l => `<span class="lv">t${l}</span>`).join('')}×${m.occ.length}</td>
+    <td><input type="text" class="hren" id="hr-${esc(m.key)}" data-k="${esc(m.key)}" value="${esc(S.canon[m.key] ?? '')}" placeholder="${esc(m.name)}"></td>
+    <td><select data-act="hMerge" data-k="${esc(m.key)}"><option value="">—</option>${opts.replace(`value="${esc(m.key)}"`, `value="${esc(m.key)}" disabled`)}</select></td></tr>`; }).join('')}
+  </tbody></table></div>` : ''}`;
+}
+function setGroupCanon(sig, v){
+  const g = ST.cl.find(c => c.sig === sig); if (!g || !v.trim()) return;
+  act(() => { g.members.forEach(m => { if (v.trim() === m.name) delete S.canon[m.key]; else S.canon[m.key] = v.trim(); }); S.hConfirmed[sig] = true; });
+}
+
+/* tab 4 */
+const F4 = {
+  all: ['All rows', () => true],
+  match: ['Linked to listed institutions', x => LEVELS.some(k => x.cells[k].some(c => c.status === 'match')), 'var(--ok)'],
+  infer: ['Linked to new parents', x => LEVELS.some(k => x.cells[k].some(c => c.status === 'infer')), 'var(--infer)'],
+  blank: ['With an expected parent blank', x => LEVELS.some(k => k < tierOf(x.r) && !x.cells[k].length)],
+  warn: ['With warnings', x => x.w.length, 'var(--warn)'],
+  open: ['With open decisions', x => x.w.some(w => /not yet decided|not reviewed/.test(w))],
+  changed: ['Changed from original', x => x.changed],
+};
+function renderReview(){
+  const q = norm(UI.q4);
+  const all = ROWS.map(r => { const cells = {}; LEVELS.forEach(k => cells[k] = resolvedCell(r, k));
+    return { r, cells, w: warnings(r), changed: LEVELS.some(k => cleanCell(r, k).name !== (isBlank(r[PCOL(k)]) ? 'NA' : r[PCOL(k)])) }; });
+  if (!F4[UI.f4]) UI.f4 = 'all';
+  const rows = all.filter(x => F4[UI.f4][1](x) && (!q || norm(x.r.institution_name + ' ' + x.r.unique_id).includes(q)));
+  return `<div class="intro">Click a <b>box</b> below to show only those rows, and <b>All rows</b> to show everything again. Click any <b>parent cell</b> to change it for that row only. <span class="undonote">Made a mistake? Press <b>Ctrl+Z</b> (<b>⌘Z</b> on a Mac) to undo.</span></div>
+  <div class="stats">${Object.entries(F4).map(([k, [label, fn, col]]) => `<button class="stat ${UI.f4 === k ? 'on' : ''}" data-act="f4" data-v="${k}"><b style="${col ? 'color:' + col : ''}">${all.filter(fn).length}</b>${label}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <span>Showing <b>${rows.length}</b> of ${ROWS.length} rows${UI.f4 !== 'all' ? ` · ${esc(F4[UI.f4][0].toLowerCase())}` : ''}</span>
+    ${UI.f4 !== 'all' ? '<button class="small" data-act="f4" data-v="all">Show all rows</button>' : ''}
+    <input type="search" id="q4" placeholder="Search rows…" value="${esc(UI.q4)}" style="max-width:280px;margin-left:auto">
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>ID</th><th>Institution</th><th>Tier</th>${LEVELS.map(k => `<th>tier_${k} parent</th>`).join('')}<th>Warnings</th></tr></thead><tbody>
+  ${rows.length ? rows.map(({ r, w, cells }) => `<tr><td class="mono">${esc(r.unique_id)}</td><td>${esc(r.institution_name)}</td><td>${tierOf(r) === 99 ? '?' : tierOf(r)}</td>
+    ${LEVELS.map(k => { const v = cells[k]; const orig = r[PCOL(k)]; const ov = S.overrides[r.unique_id]?.[k];
+      return `<td class="cellv" data-act="cell" data-sk="${esc(r.unique_id + '|' + k)}" style="${k >= tierOf(r) && !v.length ? 'opacity:.45' : ''}">${v.length ? v.map(x => tokHTML(x)).join('') : '<span class="muted">—</span>'}
+        ${!isBlank(orig) || ov ? `<div class="orig">${ov ? '✎ edited · ' : ''}orig: ${isBlank(orig) ? 'blank' : esc(orig)}</div>` : ''}</td>`; }).join('')}
+    <td>${w.length ? `<ul class="wl">${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</td></tr>`).join('') : `<tr><td colspan="${LEVELS.length + 4}" class="empty">No rows in this view. <button class="small" data-act="f4" data-v="all">Show all rows</button></td></tr>`}
+  </tbody></table></div>`;
+}
+function renderModal(){
+  const [rowId, k] = UI.modal.split('|'), r = ROWBY[rowId], sk = UI.modal;
+  const ov = S.overrides[rowId]?.[k];
+  const sug = suggestions(r, +k);
+  return `<div class="modalbg" data-act="closeModal"><div class="card modal" data-stop="1">
+    <div class="muted" style="font-size:12px">Edit for this row only</div>
+    <h2 style="margin:2px 0 6px;font-size:18px"><span class="mono">${esc(rowId)}</span> ${esc(r.institution_name)} <span class="tier">tier ${tierOf(r)}</span></h2>
+    <div><b>tier_${k}_parent_name</b> · original: <code>${isBlank(r[PCOL(k)]) ? 'blank' : esc(r[PCOL(k)])}</code></div>
+    ${sug.length ? `<div class="chips">${sug.map((s, j) => `<button class="chip" data-act="chip" data-sk="${esc(sk)}" data-i="${j}"><span class="lbl">${esc(s.label)}</span>${s.entries.map(e => tokHTML(resolve(e))).join('')}</button>`).join('')}</div>` : ''}
+    ${slotEditor(rowId, +k, sk)}
+    <div class="actions">${ov ? `<button data-act="resetSlot" data-sk="${esc(sk)}">Revert to original</button>` : ''}<button data-act="clearSlot" data-sk="${esc(sk)}">Make blank</button><button class="primary" data-act="closeModal" style="margin-left:auto">Done</button></div>
+  </div></div>`;
+}
+
+/* ---------- export / files ---------- */
+function cleanCell(r, k){
+  const v = resolvedCell(r, k);
+  if (!v.length) return { name: 'NA', id: 'NA' };
+  return { name: v.map(x => x.name).join('; '), id: v.map(x => x.status === 'match' ? x.id : 'NA').join('; ') };
+}
+// What happened to one parent slot, so the sheet shows reviewed vs not yet looked at.
+// open: true while the slot still needs a decision.
+function slotStatus(r, k){
+  const sk = r.unique_id + '|' + k, ov = S.overrides[r.unique_id]?.[k];
+  const parts = cellParts(r, k).map(resolve);
+  if (parts.some(x => x.status === 'pending')) return { text: 'undecided', open: true };
+  if (ov && !ov.length) return { text: 'made blank', open: false };
+  if (!parts.length){
+    if (k >= tierOf(r)) return { text: 'not applicable', open: false, none: true };
+    if (S.blankDone[sk]) return { text: 'left blank (reviewed)', open: false };
+    if (suggestions(r, k).length) return { text: 'blank, suggestion not reviewed', open: true };
+    return { text: 'blank, nothing to suggest', open: false, none: true };
+  }
+  const kinds = [...new Set(parts.map(x => ({ match: 'matched', infer: 'kept as new parent', drop: 'dropped' })[x.status]))];
+  return { text: (ov ? 'edited: ' : '') + kinds.join(' + '), open: false };
+}
+function buildTable(){
+  // Status columns go last so the earlier export columns keep their positions
+  const head = [...HEAD]; LEVELS.forEach(k => head.push(`tier_${k}_parent_name_clean`, `tier_${k}_parent_id`)); head.push('parent_match_warnings', 'review_status');
+  LEVELS.forEach(k => head.push(`tier_${k}_parent_status`));
+  return [head, ...ROWS.map(r => {
+    const out = HEAD.map(h => r[h]), st = LEVELS.map(k => slotStatus(r, k));
+    LEVELS.forEach(k => { const c = cleanCell(r, k); out.push(c.name, c.id); });
+    out.push(warnings(r).join(' | ') || 'NA');
+    out.push(st.some(s => s.open) ? 'OPEN: needs input' : st.every(s => s.none) ? 'nothing to decide' : 'done', ...st.map(s => s.text));
+    return out;
+  })];
+}
+function buildCSV(){ return buildTable().map(row => row.map(csvCell).join(',')).join('\n') + '\n'; }
+async function saveFile(name, text, mime, desc, ext){
+  if (window.showSaveFilePicker){
+    try {
+      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: desc, accept: { [mime]: [ext] } }] });
+      const w = await h.createWritable(); await w.write(text); await w.close(); toast('Saved ' + h.name); return;
+    } catch (e){ if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Downloaded ' + name);
+}
+function doExport(){
+  const open = ST.p1 + ST.p2 + ST.p3;
+  if (open && !confirm(`${open} decision(s) are still open. Undecided names are exported as written, with id “NA” and a warning. Export anyway?`)) return;
+  saveFile(`${CODE}_parents_matched.csv`, buildCSV(), 'text/csv', 'CSV', '.csv');
+}
+
+/* ---------- events ---------- */
+function handle(action, el, ev){
+  const d = el.dataset;
+  switch (action){
+    case 'tab': UI.tab = +d.v; UI.ac = null; render(); window.scrollTo(0, 0); break;
+    case 'menu': $('#menuPop').classList.toggle('hidden'); return;
+    case 'undo': undo(); break;
+    case 'export': doExport(); break;
+    case 'saveProg': UNSAVED = 0; SAVED_TO_FILE = true; showSaveState(); saveFile(`${CODE}_tierPixie_progress.json`, JSON.stringify({ code: CODE, hash: HASH, state: S }, null, 1), 'application/json', 'JSON', '.json'); break;
+    case 'loadProg': $('#fileProg').click(); break;
+    case 'openCsv': $('#fileCsv').click(); break;
+    case 'help': alert(HELP); break;
+    case 'reset': if (confirm('Delete every decision for this file? (You can still Undo.)')) act(() => { const s = blankState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, s); }); break;
+    case 'f1': UI.f1 = d.v; UI.sel1 = null; render(); break;
+    case 'lv1': UI.lv1 = d.v; UI.sel1 = null; render(); break;
+    case 'sel1': UI.sel1 = d.k; UI.cq = ''; UI.splitEdit = null; UI.occAll = false; UI.keep = true; render(); break;
+    case 'pick': decide({ type: 'match', id: d.id }); break;
+    case 'infer': decide({ type: 'infer' }); break;
+    case 'drop': decide({ type: 'drop' }); break;
+    case 'clear': UI.keep = true; decide(null); break;
+    case 'occAll': UI.occAll = !UI.occAll; UI.keep = true; render(); break;
+    case 'bulkExact': {
+      const pend = ST.names.filter(n => nameStatus(n.key) === 'pending');
+      const ex = pend.map(n => [n, candidates(n.name, n.levels)]).filter(([n, c]) => c[0] && c[0].score >= 0.95 && c[0].tierOk && !c[0].child && !(c[1] && c[1].score >= 0.95));
+      if (confirm('Accept these matches?\n\n' + ex.map(([n, c]) => `${n.name}  →  ${c[0].c.id} ${c[0].c.name}`).join('\n'))) act(() => ex.forEach(([n, c]) => S.decisions[n.key] = { type: 'match', id: c[0].c.id }));
+      break;
+    }
+    case 'bulkLow': {
+      const pend = ST.names.filter(n => nameStatus(n.key) === 'pending');
+      const lo = pend.filter(n => { const c = candidates(n.name, n.levels); return !c[0] || c[0].score < 0.45; });
+      if (confirm('Mark these as new (inferred) parents? Their best candidate scores under 45%.\n\n' + lo.map(n => n.name).join('\n'))) act(() => lo.forEach(n => S.decisions[n.key] = { type: 'infer' }));
+      break;
+    }
+    case 'editSplit': UI.splitEdit = d.cell; UI.keep = true; render(); $('#splitTa')?.focus(); break;
+    case 'cancelSplit': UI.splitEdit = null; UI.keep = true; render(); break;
+    case 'saveSplit': { const lines = $('#splitTa').value.split('\n').map(s => s.trim()).filter(Boolean); const ct = UI.splitEdit; UI.splitEdit = null; UI.keep = true; act(() => { S.splits[key(ct)] = lines; }); break; }
+    case 'autoSplit': { const ct = UI.splitEdit; UI.splitEdit = null; UI.keep = true; act(() => { delete S.splits[key(ct)]; }); break; }
+    case 'f2': UI.f2 = d.v; UI.sel2 = 0; render(); break;
+    case 'sel2': if (UI.sel2 !== +d.v){ UI.sel2 = +d.v; render(); } return;
+    case 'chip': { const [rowId, k] = d.sk.split('|'); const s = suggestions(ROWBY[rowId], +k)[+d.i]; act(() => { setOverride(rowId, +k, s.entries.map(e => ({ ...e }))); delete S.blankDone[d.sk]; }); break; }
+    case 'leaveBlank': { const [rowId, k] = d.sk.split('|'); act(() => { clearOverride(rowId, +k); S.blankDone[d.sk] = true; }); break; }
+    case 'resetSlot': { const [rowId, k] = d.sk.split('|'); act(() => { clearOverride(rowId, +k); delete S.blankDone[d.sk]; }); break; }
+    case 'clearSlot': { const [rowId, k] = d.sk.split('|'); act(() => setOverride(rowId, +k, [])); break; }
+    case 'rmEntry': { const [rowId, k] = d.sk.split('|'); const cur = cellParts(ROWBY[rowId], +k).slice(); cur.splice(+d.i, 1); act(() => setOverride(rowId, +k, cur.map(e => ({ ...e })))); break; }
+    case 'acPick': acPick(d.sk, +d.i); break;
+    case 'hConfirm': { const g = ST.cl.find(c => c.sig === d.sig); setGroupCanon(d.sig, g.current); break; }
+    case 'f4': UI.f4 = d.v; render(); break;
+    case 'forgetCode': try { localStorage.removeItem(PASSKEY()); } catch (e){} location.reload(); break;
+    case 'syncRetry': clearTimeout(SYNC_TIMER); syncStart(); break;
+    case 'dismissNoStore': UI.noStoreDismissed = true; render(); break;
+    case 'moreSug': UI.moreSug[d.sk] = true; render(); break;
+    case 'other': UI.other[d.sk] = !UI.other[d.sk]; render(); if (UI.other[d.sk]) $(`#ac-${CSS.escape(d.sk)}`)?.focus(); break;
+    case 'cell': UI.modal = d.sk; UI.ac = null; render(); $(`#ac-${CSS.escape(d.sk)}`)?.focus(); break;
+    case 'closeModal': if (ev.target === el){ UI.modal = null; UI.ac = null; render(); } break;
+  }
+  if (action !== 'menu') $('#menuPop').classList.add('hidden');
+}
+function acPick(sk, i){
+  const it = UI.ac?.items?.[i]; if (!it) return;
+  const [rowId, k] = sk.split('|');
+  const cur = cellParts(ROWBY[rowId], +k).map(e => ({ ...e }));
+  cur.push(it.id ? { id: it.id } : { name: it.name });
+  UI.ac = { sk, q: '', hi: 0 };
+  act(() => { setOverride(rowId, +k, cur); delete S.blankDone[sk]; });
+}
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el){ $('#menuPop').classList.add('hidden'); return; }
+  if (el.tagName === 'INPUT' || el.tagName === 'SELECT') return;
+  if (el.dataset.act === 'closeModal' && ev.target.closest('[data-stop]') && el.classList.contains('modalbg')) return;
+  handle(el.dataset.act, el, ev);
+});
+document.addEventListener('toggle', ev => { if (ev.target.id && ev.target.tagName === 'DETAILS') UI.det[ev.target.id] = ev.target.open; }, true);
+document.addEventListener('change', ev => {
+  const el = ev.target, d = el.dataset;
+  if (d.act === 'hCanon') setGroupCanon(d.sig, d.v);
+  else if (d.act === 'hOut') act(() => { S.hSplit[d.k] = true; S.hMerge = S.hMerge.filter(p => !p.includes(d.k)); });
+  else if (d.act === 'hMerge' && el.value) act(() => { S.hMerge.push([d.k, el.value]); delete S.hSplit[d.k]; });
+  else if (el.classList.contains('hren')) act(() => { const v = el.value.trim(); if (v) S.canon[d.k] = v; else delete S.canon[d.k]; });
+});
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'q1'){ UI.q1 = el.value; UI.sel1 = null; render(); }
+  else if (el.id === 'cq'){ UI.cq = el.value; UI.keep = true; render(); }
+  else if (el.id === 'q4'){ UI.q4 = el.value; render(); }
+  else if (el.classList.contains('acin')){ UI.ac = { sk: el.dataset.sk, q: el.value, hi: 0 }; render(); }
+});
+document.addEventListener('keydown', ev => {
+  const el = ev.target, inField = /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z' && !inField){ ev.preventDefault(); undo(); return; }
+  if (el.classList && el.classList.contains('acin') && UI.ac){
+    const n = UI.ac.items?.length || 0;
+    if (ev.key === 'ArrowDown'){ ev.preventDefault(); UI.ac.hi = Math.min(n - 1, (UI.ac.hi || 0) + 1); render(); }
+    else if (ev.key === 'ArrowUp'){ ev.preventDefault(); UI.ac.hi = Math.max(0, (UI.ac.hi || 0) - 1); render(); }
+    else if (ev.key === 'Enter' && n && UI.ac.q.trim()){ ev.preventDefault(); acPick(UI.ac.sk, UI.ac.hi || 0); }
+    else if (ev.key === 'Escape'){ UI.ac = null; render(); el.blur(); }
+    return;
+  }
+  if (el.classList && el.classList.contains('hcustom') && ev.key === 'Enter'){ setGroupCanon(el.dataset.sig, el.value); return; }
+  if (el.id === 'cq' && ev.key === 'Enter'){ const f = $('.cand'); if (f) handle('pick', f, ev); return; }
+  if (ev.key === 'Escape'){
+    if (UI.modal){ UI.modal = null; UI.ac = null; render(); return; }
+    if (inField){ el.blur(); return; }
+  }
+  if (inField || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const k = ev.key;
+  if (UI.tab === 1){
+    const list = visibleNames(), i = list.findIndex(n => n.key === UI.sel1);
+    if (k === 'ArrowDown' || k === 'j'){ ev.preventDefault(); const n = list[Math.min(list.length - 1, i + 1)]; if (n){ UI.sel1 = n.key; UI.cq = ''; UI.keep = true; UI.scroll = true; render(); } }
+    else if (k === 'ArrowUp' || k === 'k'){ ev.preventDefault(); const n = list[Math.max(0, i - 1)]; if (n){ UI.sel1 = n.key; UI.cq = ''; UI.keep = true; UI.scroll = true; render(); } }
+    else if (/^[1-9]$/.test(k)){ const c = document.querySelectorAll('.cand')[+k - 1]; if (c) decide({ type: 'match', id: c.dataset.id }); }
+    else if (k === 'Enter'){ const c = $('.cand'); if (c) decide({ type: 'match', id: c.dataset.id }); }
+    else if (k === 'n'){ decide({ type: 'infer' }); }
+    else if (k === 'x'){ decide({ type: 'drop' }); }
+    else if (k === 'u'){ UI.keep = true; decide(null); }
+    else if (k === '/'){ ev.preventDefault(); $('#cq')?.focus(); }
+
+  }
+});
+const HELP = `Keyboard shortcuts
+
+Tab 1 · Match parent names
+  ↑ ↓ / j k   previous / next name
+  1–9         pick that candidate
+  Enter       pick the top candidate
+  n           no match → new (inferred) parent
+  x           drop (not a parent, e.g. a URL)
+  u           clear the decision
+  /           search all institutions
+
+Tab 2 · Fill blank parents
+  j k         previous / next cell
+  1–9         use that suggestion
+  b           leave blank
+  /           type a parent (↑ ↓ Enter in the dropdown)
+
+Anywhere
+  Ctrl/Cmd+Z  undo
+  Esc         close dialog / leave a text box
+
+Progress autosaves in this browser. Use ⋯ → “Save progress file” to keep a copy or move to another computer.`;
+
+$('#fileCsv').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const text = await f.text(); init(f.name.replace(/\.csv$/i, '').replace(/[^A-Za-z0-9_-]+/g, '_'), f.name, text); ev.target.value = '';
+});
+$('#fileProg').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.code !== CODE && !confirm(`This progress file is for “${j.code}”, not “${CODE}”. Load it anyway?`)) return;
+    if (j.hash !== HASH && !confirm('The CSV has changed since this progress was saved. Decisions are keyed by name, so most will still apply. Load it?')) return;
+    act(() => { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, blankState(), j.state); });
+    toast('Progress loaded');
+  } catch (e){ alert('Could not read that file: ' + e.message); }
+  ev.target.value = '';
+});
+
+/* ---------- access code: the CSV is AES-GCM encrypted with a key derived from the code ---------- */
+const PASSKEY = () => 'tierPixie-pass:' + EMBED.code;
+async function decryptCSV(pass){
+  const b = x => Uint8Array.from(atob(x), c => c.charCodeAt(0)), e = EMBED.enc;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(e.salt), iterations: e.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(e.iv) }, k, b(e.ct)));
+}
+/* ---------- autosave to the project owner's Google Sheet ----------
+   The sheet's web-app address and token travel inside the encrypted payload, so only people with
+   the access code can reach it. One person works on a dataset at a time; the newest save wins. */
+let SYNC = null, SYNC_TIMER = null, SYNC_PENDING = false, SYNC_READY = false, SYNC_FAILS = 0, SYNC_SEQ = 0, SYNC_BUSY = false;
+function unpack(text){ try { const o = JSON.parse(text); if (o && typeof o.csv === 'string') return o; } catch (e){} return { csv: text }; }
+function startWith(text){
+  const o = unpack(text);
+  SYNC = o.sync && o.sync.url ? o.sync : null;
+  SEED = o.seed || null;
+  init(EMBED.code, EMBED.file, o.csv);
+  if (SYNC) syncStart();
+}
+const syncStatus = html => { $('#saved').innerHTML = html; };
+const okText = ts => `<span style="color:var(--ok);font-weight:600">✓ Saved</span> · ${new Date(ts || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+function syncWait(html){
+  let d = $('#syncwait');
+  if (html == null){ if (d) d.remove(); return; }
+  if (!d){ d = document.createElement('div'); d.id = 'syncwait'; d.className = 'modalbg'; d.style.alignItems = 'center'; d.style.background = 'var(--bg)'; document.body.appendChild(d); }
+  d.innerHTML = `<div class="card modal" style="width:min(440px,100%);display:flex;flex-direction:column;gap:12px;text-align:center">${html}</div>`;
+}
+async function syncStart(){
+  syncStatus('Loading saved work…');
+  syncWait('<h2 style="margin:0;font-size:20px">Connecting to the results sheet…</h2><div class="muted">Loading the latest saved work.</div>');
+  try {
+    const r = await (await fetch(`${SYNC.url}?dataset=${encodeURIComponent(CODE)}&token=${encodeURIComponent(SYNC.token)}`)).json();
+    if (!r.ok) throw new Error(r.error || 'error');
+    const remoteTs = (r.state && r.state._ts) || 0;
+    if (remoteTs > (S._ts || 0)){
+      S = Object.assign(blankState(), r.state); UNDO = []; writeLocal(); render();
+      toast('Loaded the latest saved work');
+    }
+    SYNC_READY = true; SYNC_FAILS = 0; syncWait(null);
+    // Always write once on open, so the results tab picks up any change in the tool's output columns
+    queueSync();
+  } catch (e){
+    // Never save before the sheet's copy has been read: retry the LOAD, keep local edits pending
+    SYNC_READY = false;
+    const wait = Math.min(60000, 5000 * 2 ** SYNC_FAILS++);
+    syncStatus(`<span style="color:var(--warn);font-weight:600" title="${esc(String(e && e.message || e))}">⚠ Can’t reach the results sheet</span> · retrying`);
+    syncWait(`<h2 style="margin:0;font-size:20px">⚠ Can’t reach the results sheet</h2>
+      <div class="muted">Your work is saved there, so the tool waits until it can load it. It will try again in ${Math.round(wait / 1000)} seconds. Check your internet connection, or try another browser.</div>
+      <div class="muted" style="font-size:12px">Reason: ${esc(String(e && e.message || e))}</div>
+      <button class="primary" data-act="syncRetry">Try again now</button>`);
+    clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(syncStart, wait);
+  }
+}
+function queueSync(){
+  SYNC_PENDING = true; SYNC_SEQ++;
+  if (!SYNC_READY) return;
+  syncStatus('Saving…');
+  if (SYNC_BUSY) return;   // one save at a time: doSync sends again when the current one finishes
+  clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, 1200);
+}
+function syncPayload(){
+  return JSON.stringify({ token: SYNC.token, dataset: CODE, state: S, results: buildTable(),
+    decided: ST ? ST.done : 0, open: ST ? ST.p1 + ST.p2 + ST.p3 : 0 });
+}
+async function doSync(){
+  if (SYNC_BUSY) return;
+  const seq = SYNC_SEQ; SYNC_BUSY = true;
+  try {
+    const r = await (await fetch(SYNC.url, { method: 'POST', body: syncPayload() })).json();
+    if (!r.ok) throw new Error(r.error || 'error');
+    SYNC_FAILS = 0;
+    SYNC_BUSY = false;
+    if (seq === SYNC_SEQ){ SYNC_PENDING = false; syncStatus(okText()); }
+    else { clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, 1200); }
+  } catch (e){
+    SYNC_BUSY = false;
+    syncStatus(`<span style="color:var(--warn);font-weight:600" title="${esc(String(e && e.message || e))}">⚠ Not saved yet</span> · retrying`);
+    retrySync();
+  }
+}
+function retrySync(){ clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, Math.min(60000, 5000 * 2 ** SYNC_FAILS++)); }
+window.addEventListener('pagehide', () => {
+  if (SYNC && SYNC_PENDING && SYNC_READY && navigator.sendBeacon) navigator.sendBeacon(SYNC.url, new Blob([syncPayload()], { type: 'text/plain' }));
+});
+
+async function boot(){
+  if (!EMBED.enc) return startWith(EMBED.csv);
+  $('#forgetBtn').classList.remove('hidden');
+  const lock = $('#lock'); lock.classList.remove('hidden');
+  if (!window.crypto || !crypto.subtle){ $('#lockErr').textContent = 'This browser can’t decrypt here. Open the page over https or from your computer.'; return; }
+  let saved = null; try { saved = localStorage.getItem(PASSKEY()); } catch (e){}
+  if (saved){ try { const csv = await decryptCSV(saved); lock.classList.add('hidden'); return startWith(csv); } catch (e){} }
+  $('#lockPass').focus();
+  $('#lockForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const raw = $('#lockPass').value; $('#lockErr').textContent = ''; $('#lockBtn').disabled = true; $('#lockBtn').textContent = 'Checking…';
+    let csv = null, pass = raw;
+    for (const p of [...new Set([raw, raw.trim()])]){ try { csv = await decryptCSV(p); pass = p; break; } catch (e){} }
+    try {
+      if (csv === null) throw new Error('bad code');
+      if ($('#lockRemember').checked){ try { localStorage.setItem(PASSKEY(), pass); } catch (e){} }
+      lock.classList.add('hidden'); startWith(csv);
+    } catch (e){ $('#lockErr').textContent = '✕ That code didn’t work. Check it and try again.'; $('#lockPass').select(); }
+    $('#lockBtn').disabled = false; $('#lockBtn').textContent = 'Unlock';
+  });
+}
+boot();
+</script>
+</body>
+</html>
