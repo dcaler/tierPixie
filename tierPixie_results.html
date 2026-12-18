@@ -3,151 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tierPixie UK · Phase 2</title>
+<title>tierPixie results</title>
 <style>
+/* Results viewer: read-only. Colours: reference data-viz palette, validated light and dark.
+   Node colour = relationship to government (slots 1-3; shape repeats it). Link colour = type (slots 7, 4, 5; arrows/dashes repeat it). */
 :root{
-  --bg:#f6f7f9; --panel:#fff; --panel2:#f1f3f6; --text:#1b1f24; --muted:#5f6b7a; --border:#dde2e8;
-  --accent:#2f6fdb; --accent-soft:#e6eefc; --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#b26a00; --warn-soft:#fff2dc;
-  --bad:#c23a3a; --bad-soft:#fde8e8; --infer:#6b4fbb; --infer-soft:#efeafb; --add:#0f7c86; --add-soft:#e0f4f5; --sel:#fff8d6;
+  --bg:#f6f7f9; --panel:#fff; --panel2:#f1f3f6; --text:#191919; --muted:#666; --border:#dde2e8;
+  --accent:#1b64be; --accent-soft:#e6eefc; --ok:#006c10; --bad:#c23a3a; --bad-soft:#fde8e8; --warn:#8a5a00; --warn-soft:#fff2dc;
+  --pub:#257de0; --priv:#f47230; --hyb:#00b894; --none:#9aa0a8;
+  --adm:#6a4ce2; --fund:#f2a600; --impl:#ee7fac; --bar:#5b6573; --good:#0aac23;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark){ :root{
-  --bg:#121417; --panel:#1b1e23; --panel2:#23272e; --text:#e6e9ee; --muted:#9aa4b2; --border:#30353d;
-  --accent:#6b9cff; --accent-soft:#1d2a44; --ok:#4cc27e; --ok-soft:#173326; --warn:#f0b44c; --warn-soft:#3a2c12;
-  --bad:#ff7b7b; --bad-soft:#3d1c1c; --infer:#b39cff; --infer-soft:#2a2342; --add:#4fd0da; --add-soft:#143437; --sel:#3a3418; } }
+  --bg:#121417; --panel:#191919; --panel2:#23272e; --text:#efefef; --muted:#9c9c9c; --border:#30353d;
+  --accent:#6b9cff; --accent-soft:#1d2a44; --ok:#4cc27e; --bad:#ff7b7b; --bad-soft:#3d1c1c; --warn:#f0b44c; --warn-soft:#3a2c12;
+  --pub:#338ced; --priv:#e76624; --hyb:#00a888; --none:#6b7280;
+  --adm:#9887ef; --fund:#d28e05; --impl:#e24d8b; --bar:#8a94a3; --good:#0aac23; } }
 *{box-sizing:border-box}
-html,body{height:100%}
-body{display:flex;flex-direction:column}
-html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:7px;padding:5px 12px;font-weight:600}
-button:hover{background:var(--accent-soft)}
-button.primary{background:var(--accent);color:#fff} button.primary:hover{filter:brightness(1.1)}
-button.small{padding:2px 8px;font-size:12px}
-button.ghost{border-color:transparent;background:transparent}
-button.danger{border-color:var(--bad);color:var(--bad)} button.danger:hover{background:var(--bad-soft)}
-button:disabled{opacity:.45;cursor:default}
-input[type=text],input[type=search],textarea,select{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:6px 8px;width:100%}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.muted{color:var(--muted)} .mono{font-family:var(--mono);font-size:12px}
-header{flex:none;position:relative;z-index:20;background:var(--panel);border-bottom:1px solid var(--border)}
-.hbar{display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
-.hbar h1{font-size:17px;margin:0;white-space:nowrap}
-.hbar .sum{color:var(--muted);font-size:13px}
-.hbtns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
-nav{display:flex;gap:2px;padding:0 12px}
-nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;color:inherit;font-weight:400}
-nav button.on{border-bottom-color:var(--accent);font-weight:600}
-.badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600;text-align:center;background:var(--panel2);color:var(--muted)}
-.badge.warn{background:var(--bad-soft);color:var(--bad)}
-main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:14px 16px 12px;display:flex;flex-direction:column}
-main>.intro,main>.row{flex:none}
-/* everything below the instruction block scrolls; on the list and map tabs each pane scrolls on its own */
-.scroll{flex:1;min-height:0;overflow:auto}
-.scroll.panes{overflow:hidden}
-.scroll.panes>.split{height:100%;align-items:stretch}
-.panes .split>.card{height:100%;min-height:0;display:flex;flex-direction:column}
-.panes .tools,.panes .legend{flex:none}
-.panes .tree{flex:1;min-height:0;max-height:none;overflow:auto}
-.panes #net{flex:1;min-height:0;height:auto}
-.panes .detail{position:static;max-height:none;overflow:auto}
-@media (max-width:900px){
-  .scroll.panes{overflow:auto} .scroll.panes>.split{height:auto} .panes .split>.card{height:auto}
-  .panes #net{flex:none;height:60vh} .panes .tree{max-height:60vh}
-}
-.intro{background:var(--accent-soft);border:1px solid var(--accent);border-left:6px solid var(--accent);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:14.5px}
-.intro b{color:var(--accent)}
-.split{display:grid;grid-template-columns:minmax(380px,1fr) minmax(360px,460px);gap:14px;align-items:start}
-@media (max-width:900px){.split{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:8px}
-.tools{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--border);align-items:center;flex-wrap:wrap}
-.tools input{flex:1;min-width:180px}
-.tree{padding:6px 4px 10px;max-height:calc(100vh - 230px);overflow:auto}
-.node{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:5px;cursor:pointer;border:1px solid transparent;user-select:none}
-.node:hover{background:var(--panel2)}
-.node.sel{background:var(--sel);border-color:var(--warn)}
-.node.drop{outline:2px dashed var(--accent);background:var(--accent-soft)}
-.node .car{width:16px;flex:none;text-align:center;color:var(--muted);font-size:11px}
-.node .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.node.root{font-weight:700}
-.kids{margin-left:18px;border-left:1px dotted var(--border);padding-left:4px}
-.tier{font:11px var(--mono);padding:0 5px;border-radius:4px;background:var(--panel2);color:var(--muted);flex:none}
-.tier.bad{background:var(--bad-soft);color:var(--bad)}
-.tag{font-size:11px;padding:0 6px;border-radius:9px;flex:none;font-weight:600}
-.tag.inferred{background:var(--infer-soft);color:var(--infer)}
-.tag.added{background:var(--add-soft);color:var(--add)}
-.tag.multi{background:var(--panel2);color:var(--muted);font-weight:400}
-.tag.warn{background:var(--bad-soft);color:var(--bad)}
-.detail{position:sticky;top:110px;padding:14px;max-height:calc(100vh - 124px);overflow:auto}
-.detail h2{margin:0 0 4px;font-size:17px}
-.detail h3{font-size:12px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;letter-spacing:.03em}
-.chips{display:flex;flex-direction:column;gap:4px}
-.chip{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--panel2)}
-.chip .nm{flex:1;cursor:pointer} .chip .nm:hover{text-decoration:underline}
-.chip.derived{border-style:dashed}
-.chip.new{border-color:var(--add)}
-.ac{position:relative}
-.aclist{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:260px;overflow:auto}
-.aclist div{padding:5px 8px;cursor:pointer;display:flex;gap:6px;align-items:center}
-.aclist div:hover,.aclist div.on{background:var(--accent-soft)}
-.warnbox.issue{background:var(--bad-soft);color:var(--bad)}
-.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:6px 10px;margin-top:8px;font-size:13px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.empty{padding:30px;text-align:center;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12px}
-tr.click{cursor:pointer} tr.click:hover{background:var(--panel2)}
-.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;z-index:50}
-.modal{width:min(560px,100%);padding:18px;display:flex;flex-direction:column;gap:10px}
-.modal h2{margin:0;font-size:18px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:7px;z-index:60;font-size:13px}
-.hidden{display:none!important}
-#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
-#lock form{width:min(380px,100%);padding:28px;display:flex;flex-direction:column;gap:12px}
-#lock h2{margin:0;font-size:22px}
-#lock .err:not(:empty){color:var(--bad);background:var(--bad-soft);border:1.5px solid var(--bad);border-radius:7px;padding:8px 12px;font-weight:600;font-size:14px}
-#net{height:calc(100vh - 250px);min-height:480px;background:var(--panel);border-radius:0 0 8px 8px}
-.findwrap{position:relative;flex:1;min-width:200px}
-div.vis-tooltip{position:absolute;visibility:hidden;padding:5px 8px;white-space:pre-line;font-size:12px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.2);pointer-events:none;z-index:40;max-width:340px}
-.modal.wide{width:min(1150px,100%)}
-textarea.bulktext{font:12px var(--mono);min-height:170px}
-.bulk{max-height:55vh;overflow:auto;border:1px solid var(--border);border-radius:6px}
-.bulk td{padding:4px 6px} .bulk select{padding:2px 4px;font-size:12px;max-width:300px}
-.bulk tr.off td{opacity:.5}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:7px;padding:3px 10px;font-weight:600;font-size:13px}
+button:hover{background:var(--accent-soft)} button.primary{background:var(--accent);color:#fff;padding:6px 12px;font-size:14px}
 button.on{background:var(--accent);color:#fff}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:3px;border:2px solid transparent}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border);background:var(--panel2)}
+input[type=text],input[type=search],input[type=password],select{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:5px 8px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.muted{color:var(--muted)} .mono{font-family:var(--mono);font-size:12px} .hidden{display:none!important}
+header{flex:none;background:var(--panel);border-bottom:1px solid var(--border)}
+.hbar{display:flex;gap:10px;align-items:center;padding:0 12px;flex-wrap:wrap}
+.hbar h1{font-size:15px;margin:0;white-space:nowrap}
+nav{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 10px 6px;color:inherit;font-weight:400;font-size:13.5px;white-space:nowrap;flex:none}
+nav button.on{border-bottom-color:var(--accent);font-weight:600;color:inherit;background:none}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;font-size:12px}
+.demo{background:var(--warn-soft);color:var(--warn);font-size:12.5px;padding:4px 12px;border-top:1px solid var(--border)}
+main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:10px}
+.tile{padding:12px 14px}
+.tile .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.tile .num{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .sub{font-size:12.5px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}
+.chart{padding:12px 14px}
+.chart h3,.sec{margin:0 0 8px;font-size:13px;font-weight:600}
+.sec{margin:14px 0 6px;font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+.hbars{display:flex;flex-direction:column;gap:5px}
+.hb{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:8px;align-items:center;font-size:13px}
+.hb .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.hb .track{display:flex;align-items:center;gap:6px;min-height:18px;padding:3px 0}
+.hb .fill{height:12px;border-radius:0 4px 4px 0;min-width:2px}
+.hb .v{font-variant-numeric:tabular-nums;color:var(--text);font-size:12.5px;white-space:nowrap}
+.hb:hover{background:var(--panel2)}
+.key{display:inline-block;width:11px;height:11px;flex:none}
+.key.dot{border-radius:50%} .key.diamond{transform:rotate(45deg) scale(.85)}
+.prog{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--panel2);gap:2px}
+.prog>div{height:100%}
+#tip{position:fixed;pointer-events:none;z-index:90;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:340px;white-space:pre-line}
+.split{display:grid;grid-template-columns:minmax(380px,1fr) minmax(320px,400px);gap:10px;height:100%}
+@media (max-width:900px){ .split{grid-template-columns:1fr;height:auto} #net{height:60vh!important} }
+.mapcard{display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--border);align-items:center;flex-wrap:wrap}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border);align-items:center}
+.legend label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.legend b{color:var(--text)}
+#net{flex:1;min-height:420px}
+.detail{padding:12px 14px;overflow:auto}
+.detail h2{margin:0 0 4px;font-size:16px}
+.detail h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+.detail ul{margin:0;padding-left:18px;font-size:13px}
+.detail li a,.lnk{color:var(--accent);cursor:pointer;text-decoration:none} .detail li a:hover,.lnk:hover{text-decoration:underline}
+.pill{display:inline-block;font-size:11px;padding:0 7px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);margin-right:4px;white-space:nowrap}
+.warnbox{background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:5px 9px;margin-top:6px;font-size:13px}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.filters input[type=search]{min-width:240px;flex:1}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--panel);cursor:pointer;white-space:nowrap;z-index:1}
+th.sorted::after{content:' ▾'} th.sorted.asc::after{content:' ▴'}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--panel2)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.err{color:var(--bad);background:var(--bad-soft);border:1.5px solid var(--bad);border-radius:7px;padding:8px 12px;font-weight:600}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#lock form{width:min(380px,100%);padding:26px;display:flex;flex-direction:column;gap:12px}
+#lock h2{margin:0;font-size:21px}
+#lock .err:empty{display:none}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+div.vis-tooltip{position:absolute;visibility:hidden;padding:5px 8px;white-space:pre-line;font-size:12px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.2);pointer-events:none;z-index:40;max-width:340px}
 </style>
 </head>
 <body>
 <header>
   <div class="hbar">
-    <h1 id="title">tierPixie · UK · Phase 2</h1>
-    <span class="sum" id="sum"></span>
-    <div class="hbtns">
-      <span class="muted" id="saved" style="font-size:12px"></span>
-      <button id="undoBtn" data-act="undo" title="Ctrl+Z">Undo</button>
-      <button class="danger" data-act="startOver" title="Throw away all Phase 2 edits and go back to the Phase 1 hierarchy">Start over</button>
-      <button data-act="exportResults">Export results CSV</button>
-      <button data-act="exportEdges" class="small ghost">Links CSV</button>
-      <button data-act="saveProg" class="small ghost">Save progress file</button>
-      <button data-act="loadProg" class="small ghost">Load progress file</button>
-      <button data-act="forgetCode" id="forgetBtn" class="small ghost hidden">Forget access code on this device</button>
+    <h1>tierPixie results</h1>
+    <select id="dsSel" title="Dataset"></select>
+    <nav id="nav"></nav>
+    <div class="hright">
+      <span id="stamp" class="muted"></span>
+      <button data-act="refresh" title="Load the latest from the results sheet">Refresh</button>
+      <label style="display:inline-flex;gap:4px;align-items:center" title="Check the results sheet for new saves every 15 seconds (paused while this tab is hidden)"><input type="checkbox" id="auto" checked> live</label>
+      <a href="#" class="lnk" id="who" data-act="changeUser"></a>
+      <button data-act="forgetCode" id="forgetBtn" class="hidden" title="Forget the access code on this device">Forget code</button>
     </div>
   </div>
-  <nav id="nav"></nav>
+  <div class="demo hidden" id="demo"></div>
 </header>
-<main id="main"></main>
-<input type="file" id="fileProg" accept=".json,application/json" class="hidden">
-<input type="file" id="fileBulk" accept=".csv,.tsv,.txt,text/csv" class="hidden">
-<div id="modal"></div>
+<main id="main"><div class="empty">Loading…</div></main>
+<div id="tip" class="hidden"></div>
 <div id="lock" class="hidden"><form class="card" id="lockForm">
-  <h2>🔒 tierPixie · UK · Phase 2</h2>
-  <div class="muted">Enter the access code to open this dataset.</div>
-  <input type="password" id="lockPass" placeholder="Access code" autocomplete="current-password">
-  <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lockRemember" checked> Remember on this device</label>
+  <h2>🔒 tierPixie results</h2>
+  <div class="muted" id="lockMsg">Enter your name and the access code to open the results.</div>
+  <label class="f">Your name<input type="text" id="lockName" placeholder="e.g. Jane Smith" autocomplete="name"></label>
+  <div id="lockCode" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">Access code<input type="password" id="lockPass" placeholder="Access code" autocomplete="current-password"></label>
+    <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lockRemember" checked> Remember on this device</label></div>
   <button class="primary" type="submit" id="lockBtn">Unlock</button>
   <div class="err" id="lockErr"></div>
 </form></div>
@@ -181,878 +151,329 @@ button.on{background:var(--accent);color:#fff}
 //# sourceMappingURL=vis-network.min.js.map
 </script>
 <script>
-const EMBED = {"code": "UK", "dataset": "UK_P2E", "enc": {"salt": "wuM1dVtrmkhGAEcOjIUXMA==", "iv": "nL80a7HFdCz5E8WN", "ct": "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", "iter": 250000}};
-let DATA = null;   // set by start() once the page is unlocked
-
-/* ---------- utilities ---------- */
+const EMBED = {"enc": {"salt": "AkdJMfuziVgnoks8rapowA==", "iv": "9NrAPOvnD5IcoPL9", "ct": "kMnAbFyrQMuoO/5g4MsTgunLSW3yKfZaYWPDIl+JQDD8QaeMvWCfOxLzQgw3xsb43vM9Fu93ZbFkoKG3mqeAeJKCJBffnlDh+DCob/i7UnLckW/V8ezg28oRKqi6BlG+62QnvVW5XSoKHQaWfzVkZ1bVVvxIBr17WXee/WKkOwyYdq1rkZsMFBxnQ/eM0PLn2fFN8+oeGDUHRkw4t0Lmxue1esomCkYPHH26DTT35PLXJ9bpmSi8c/p/oOWEmZ/UNQ==", "iter": 250000}};
 const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
-const isBlank = v => !v || /^\s*(NA|N\/A|null|none|-)?\s*$/i.test(v);
-const clone = o => JSON.parse(JSON.stringify(o));
-const pad = (n, w = 2) => String(n).padStart(w, '0');
-function trigrams(s){ const t = ' ' + norm(s) + ' ', o = new Set(); for (let i = 0; i < t.length - 2; i++) o.add(t.slice(i, i + 3)); return o; }
-function dice(a, b){ const A = trigrams(a), B = trigrams(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return 2 * n / (A.size + B.size); }
-function hash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
-const TIERS = [0, 1, 2, 3];
-const STOPW = new Set(['the','of','for','and','in','on','to','a','an']);
-const initials = s => norm(s).split(' ').filter(w => w && !STOPW.has(w)).map(w => w[0]).join('');
-const getCss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const tierTxt = t => t == null ? 't?' : 't' + t;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const blank = v => v == null || /^\s*(NA|)\s*$/.test(String(v));
+const splitIds = v => blank(v) ? [] : String(v).split(';').map(x => x.trim()).filter(Boolean);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmtTime = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const REL = [['public', 'Public', '--pub', 'dot'], ['private', 'Private', '--priv', 'square'], ['hybrid', 'Hybrid', '--hyb', 'diamond'], ['', 'Not set', '--none', 'dot']];
+const ORIGIN = [['original', 'Original list'], ['inferred', 'Phase 1 parent'], ['partner', 'From partner names'], ['added', 'Added in Phase 2']];
+const LTYPE = [['administrative', 'Administrative', '--adm'], ['funding', 'Funding', '--fund'], ['implementation', 'Implementation', '--impl']];
+const relOf = r => REL.find(x => x[0] === r) || REL[3];
 
-/* ---------- the Phase 1 hierarchy (baseline) ----------
-   Nodes: the dataset's institutions (origin "original"), parents named in Phase 1 that are not in the
-   dataset ("inferred", id <CODE>_N##), and institutions added here ("added", id <CODE>_A##).
-   Links: child → parent. "p1" = the row's own parent column (tier t → tier_{t-1} column), the link
-   1_networkGraph.R draws. "derived" = a new parent's own parent, read from the higher parent column of
-   the rows below it (Phase 1 had no row for it, so the network attached it straight to the jurisdiction).
-   A node with no parent sits at the top level, under the jurisdiction. */
-function buildBaseline(){
-  const nodes = {}, links = [], infByKey = {}, srcRows = {};
-  let n = 0;
-  DATA.rows.forEach(r => {
-    const t = parseInt(r.tier_1_2_3, 10);
-    nodes[r.unique_id] = { id: r.unique_id, name: r.institution_name, tier: isNaN(t) ? null : t, origin: 'original' };
-  });
-  const byName = {}; Object.values(nodes).forEach(x => byName[norm(x.name)] = x.id);
-  const nodeFor = (name, id) => {
-    if (id && nodes[id]) return id;
-    const k = norm(name);
-    if (byName[k]) return byName[k];
-    if (!infByKey[k]){ n++; const nid = `${DATA.code}_N${pad(n)}`; infByKey[k] = nid; nodes[nid] = { id: nid, name, tier: null, origin: 'inferred' }; }
-    return infByKey[k];
-  };
-  const parts = (r, k) => {
-    const nm = r[`tier_${k}_parent_name_clean`], ids = r[`tier_${k}_parent_id`] || '';
-    if (isBlank(nm)) return [];
-    const is = ids.split(';').map(x => x.trim());
-    return nm.split(';').map(x => x.trim()).filter(Boolean).map((x, i) => nodeFor(x, isBlank(is[i]) ? null : is[i]));
-  };
-  const add = (c, p, src) => { if (c !== p && !links.some(l => l.c === c && l.p === p)) links.push({ c, p, src }); };
-  DATA.rows.forEach(r => {
-    const t = nodes[r.unique_id].tier;
-    if (t == null || t < 1) return;
-    let src = 'p1', ps = parts(r, t - 1);
-    for (let k = t - 2; !ps.length && k >= 0; k--){ ps = parts(r, k); src = 'higher'; }   // direct column empty: use the nearest filled one above
-    ps.forEach(p => { add(r.unique_id, p, src); if (src === 'p1' && nodes[p].origin === 'inferred') (srcRows[p] ||= []).push(r); });
-  });
-  // parents Phase 1 named in columns at or below the row's own tier: not used for links, shown as hints
-  const hints = {};
-  DATA.rows.forEach(r => {
-    const t = nodes[r.unique_id].tier; if (t == null) return;
-    for (const k of [0, 1, 2]){
-      if (k < t) continue;
-      const nm = r[`tier_${k}_parent_name_clean`], ids = (r[`tier_${k}_parent_id`] || '').split(';').map(x => x.trim());
-      if (isBlank(nm)) continue;
-      nm.split(';').map(x => x.trim()).filter(Boolean).forEach((x, i) => {
-        const id = !isBlank(ids[i]) && nodes[ids[i]] ? ids[i] : byName[norm(x)] || infByKey[norm(x)] || null;
-        if (id !== r.unique_id) (hints[r.unique_id] ||= []).push({ k, name: x, id });
-      });
-    }
-  });
-  // tier of a new parent = one above its highest-placed child
-  Object.values(nodes).filter(x => x.origin === 'inferred').forEach(x => {
-    const ts = links.filter(l => l.p === x.id).map(l => nodes[l.c].tier).filter(t => t != null);
-    if (ts.length) x.tier = Math.max(0, Math.min(...ts) - 1);
-  });
-  const queue = Object.keys(srcRows), seen = new Set();
-  while (queue.length){
-    const x = nodes[queue.shift()], tx = x.tier;
-    if (tx == null || tx < 1) continue;
-    for (const r of srcRows[x.id] || []){
-      if (seen.has(x.id + '|' + r.unique_id)) continue;
-      seen.add(x.id + '|' + r.unique_id);
-      parts(r, tx - 1).forEach(p => {
-        if (p === x.id) return;
-        add(x.id, p, 'derived');
-        const P = nodes[p];
-        if (P.origin === 'inferred'){ if (P.tier == null || P.tier > tx - 1) P.tier = tx - 1; (srcRows[p] ||= []).push(r); queue.push(p); }
-      });
-    }
-  }
-  HINTS = hints;
-  return { nodes, links, notes: {}, seq: 0 };
-}
-let HINTS = {};
+let SRC = null;   // {url, token} or null in a demo build
+let LIST = [], DS = null, D = null, FETCHED = null, TIMER = null, CHECKED = null, BUSY = false, SIG = '';
+const POLL_MS = 15000;
+const UI = { tab: 'overview', sel: null, q: '', relF: '', origF: '', typeF: '', sort: { k: 'unique_id', asc: true }, lsort: { k: 'type', asc: true },
+  showL: { administrative: true, funding: true, implementation: true }, showN: { public: true, private: true, hybrid: true, '': true, original: true, inferred: true, partner: true, added: true } };
 
-let BASE, STORE, S, UNDO = [];
-// each build starts clean: work saved in the browser belongs to one build (use progress files to carry work across builds)
-function start(data, sync){
-  DATA = data; SYNC = sync && sync.url ? sync : null;
-  BASE = buildBaseline();
-  STORE = `tierPixie-p2:${DATA.code}:${hash(JSON.stringify(BASE))}:${DATA.build || ''}`;
-  const stored = load(); S = stored || clone(BASE); UNDO = [];
-  render();
-  if (SYNC) syncStart();
-  else if (stored) $('#saved').textContent = 'Loaded your saved work from this browser';
+/* ---------- loading (read-only) ---------- */
+const rows = t => !t || !t.length ? [] : t.slice(1).map(r => Object.fromEntries(t[0].map((h, i) => [h, r[i] ?? ''])));
+async function api(params){
+  const q = new URLSearchParams({ view: '1', token: SRC.token, ...params });
+  const r = await (await fetch(`${SRC.url}?${q}`)).json();
+  if (!r.ok) throw new Error(r.error || 'error');
+  return r;
 }
-const UI = { tab: 'tree', selEdge: null, connect: false, breaking: false, sel: null, q: '', closed: new Set(), drag: null, ac: null, modal: null, chk: 'all' };
-
-function load(){ try { const v = localStorage.getItem(STORE); return v ? JSON.parse(v) : null; } catch (e){ return null; } }
-function writeLocal(){ try { localStorage.setItem(STORE, JSON.stringify(S)); return true; } catch (e){ return false; } }
-function save(){
-  S._ts = Date.now();
-  const local = writeLocal();
-  if (SYNC) return queueSync();
-  $('#saved').textContent = local ? 'Autosaved in this browser · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '⚠ Not autosaved: use “Save progress file”';
-}
-
-/* ---------- autosave to the project's Google Sheet (same Apps Script as Phase 1) ----------
-   The web-app address and token travel inside the encrypted payload, so only people with the access
-   code can reach it. Saved under the dataset name <XX>_P2E: tabs "Progress" (one row), "<XX>_P2E results"
-   (the export table) and "Log". One person works on a dataset at a time; the newest save wins. */
-let SYNC = null, SYNC_TIMER = null, SYNC_PENDING = false, SYNC_READY = false, SYNC_FAILS = 0, SYNC_SEQ = 0, SYNC_BUSY = false;
-const okText = () => `<span style="color:var(--ok);font-weight:600">✓ Saved to the results sheet</span> · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-function syncWait(html){
-  let d = $('#syncwait');
-  if (html == null){ if (d) d.remove(); return; }
-  if (!d){ d = document.createElement('div'); d.id = 'syncwait'; d.className = 'modalbg'; d.style.alignItems = 'center'; d.style.background = 'var(--bg)'; document.body.appendChild(d); }
-  d.innerHTML = `<div class="card modal" style="width:min(440px,100%);text-align:center">${html}</div>`;
-}
-async function syncStart(){
-  $('#saved').textContent = 'Loading saved work…';
-  syncWait('<h2>Connecting to the results sheet…</h2><div class="muted">Loading the latest saved work.</div>');
+async function load(ds){
+  $('#stamp').textContent = 'Loading…';
   try {
-    const r = await (await fetch(`${SYNC.url}?dataset=${encodeURIComponent(EMBED.dataset)}&token=${encodeURIComponent(SYNC.token)}`)).json();
-    if (!r.ok) throw new Error(r.error || 'error');
-    const remoteTs = (r.state && r.state._ts) || 0;
-    if (remoteTs > (S._ts || 0) && r.state.nodes){ S = r.state; UNDO = []; writeLocal(); render(); toast('Loaded the latest saved work'); }
-    SYNC_READY = true; SYNC_FAILS = 0; syncWait(null);
-    queueSync();   // write once on open so the results tab matches this version of the tool
+    let r;
+    if (!SRC){ r = { datasets: [EMBED.demo.progress], ...EMBED.demo }; }
+    else if (!ds){ r = await api({}); LIST = (r.datasets || []).filter(d => d.tabs && d.tabs.includes('results'));
+      LIST.sort((a, b) => (b.tabs.includes('links') - a.tabs.includes('links')) || String(a.dataset).localeCompare(b.dataset));
+      if (!LIST.length) throw new Error('no results in the sheet yet'); ds = (LIST.find(d => d.tabs.includes('links')) || LIST[0]).dataset; r = await api({ dataset: ds }); }
+    else r = await api({ dataset: ds });
+    if (r.datasets) LIST = SRC ? r.datasets.filter(d => d.tabs && d.tabs.includes('results')) : r.datasets;
+    DS = r.dataset || ds; FETCHED = CHECKED = new Date();
+    const sig = JSON.stringify([r.results, r.links, r.decisions, r.log]);
+    if (sig === SIG && D){ D.progress = build(r).progress; stamp(); return; }   // nothing new: keep the page as it is
+    SIG = sig; D = build(r);
+    if (UI.sel && !D.nodes[UI.sel]) UI.sel = null;
+    render();
   } catch (e){
-    // never save before the sheet's copy has been read: retry the load, keep local edits pending
-    SYNC_READY = false;
-    const wait = Math.min(60000, 5000 * 2 ** SYNC_FAILS++), why = esc(String(e && e.message || e));
-    $('#saved').innerHTML = `<span style="color:var(--bad);font-weight:600" title="${why}">⚠ Can’t reach the results sheet</span> · retrying`;
-    syncWait(`<h2>⚠ Can’t reach the results sheet</h2><div class="muted">Your work is saved there, so the tool waits until it can load it. Trying again in ${Math.round(wait / 1000)} seconds. Check your internet connection, or try another browser.</div>
-      <div class="muted" style="font-size:12px">Reason: ${why}</div><div><button class="primary" data-act="syncRetry">Try again now</button></div>`);
-    clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(syncStart, wait);
+    $('#stamp').innerHTML = `<span style="color:var(--bad);font-weight:600">⚠ Can’t load the results sheet</span>`;
+    if (!D) $('#main').innerHTML = `<div class="empty"><div class="err" style="display:inline-block">Can’t load the results sheet: ${esc(e.message || e)}</div><p><button data-act="refresh">Try again</button></p></div>`;
   }
 }
-function queueSync(){
-  SYNC_PENDING = true; SYNC_SEQ++;
-  if (!SYNC_READY) return;
-  $('#saved').textContent = 'Saving…';
-  if (SYNC_BUSY) return;
-  clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, 1200);
-}
-function syncPayload(){
-  return JSON.stringify({ token: SYNC.token, dataset: EMBED.dataset, state: S, results: exportTable(),
-    decided: changes().length, open: Object.keys(S.nodes).filter(id => issues(id).length).length });
-}
-async function doSync(){
-  if (SYNC_BUSY) return;
-  const seq = SYNC_SEQ; SYNC_BUSY = true;
-  try {
-    const r = await (await fetch(SYNC.url, { method: 'POST', body: syncPayload() })).json();
-    if (!r.ok) throw new Error(r.error || 'error');
-    SYNC_FAILS = 0; SYNC_BUSY = false;
-    if (seq === SYNC_SEQ){ SYNC_PENDING = false; $('#saved').innerHTML = okText(); }
-    else { clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, 1200); }
-  } catch (e){
-    SYNC_BUSY = false;
-    $('#saved').innerHTML = `<span style="color:var(--bad);font-weight:600" title="${esc(String(e && e.message || e))}">⚠ Not saved yet</span> · retrying`;
-    clearTimeout(SYNC_TIMER); SYNC_TIMER = setTimeout(doSync, Math.min(60000, 5000 * 2 ** SYNC_FAILS++));
-  }
-}
-window.addEventListener('pagehide', () => { if (SYNC && SYNC_PENDING && SYNC_READY && navigator.sendBeacon) navigator.sendBeacon(SYNC.url, new Blob([syncPayload()], { type: 'text/plain' })); });
-window.addEventListener('beforeunload', ev => { if (SYNC_PENDING){ ev.preventDefault(); ev.returnValue = ''; } });
-function act(fn){ UNDO.push(JSON.stringify(S)); if (UNDO.length > 300) UNDO.shift(); fn(); save(); render(); }
-function undo(){ if (!S) return; if (!UNDO.length) return toast('Nothing to undo'); S = JSON.parse(UNDO.pop()); if (UI.sel && !S.nodes[UI.sel]) UI.sel = null; save(); render(); toast('Undone'); }
 
-/* ---------- graph helpers ---------- */
-const parentsOf = id => S.links.filter(l => l.c === id);
-const childrenOf = id => S.links.filter(l => l.p === id);
-const N = id => S.nodes[id];
-const byTierName = (a, b) => ((N(a).tier ?? 9) - (N(b).tier ?? 9)) || N(a).name.localeCompare(N(b).name);
-function descendants(id){ const out = new Set(), st = [id]; while (st.length){ const x = st.pop(); childrenOf(x).forEach(l => { if (!out.has(l.c)){ out.add(l.c); st.push(l.c); } }); } return out; }
-function ancestors(id){ const out = new Set(), st = [id]; while (st.length){ const x = st.pop(); parentsOf(x).forEach(l => { if (!out.has(l.p)){ out.add(l.p); st.push(l.p); } }); } return out; }
-function canLink(c, p){ return c !== p && !descendants(c).has(p) && !S.links.some(l => l.c === c && l.p === p); }
-function expectedTier(id){ const ps = parentsOf(id).map(l => N(l.p).tier).filter(t => t != null); return ps.length ? Math.max(...ps) + 1 : 0; }
-function issues(id){
-  const x = N(id), out = [], ps = parentsOf(id);
-  if (x.tier == null) out.push('tier not set');
-  if (x.tier != null && x.tier > 0 && !ps.length) out.push(`tier ${x.tier} but no parent`);
-  ps.forEach(l => { const pt = N(l.p).tier; if (x.tier != null && pt != null && pt !== x.tier - 1) out.push(`parent “${N(l.p).name}” is tier ${pt}, so this should be tier ${pt + 1}`); });
-  if (x.tier === 0 && ps.length) out.push('tier 0 but has a parent');
-  return out;
+/* ---------- the model, rebuilt from the sheet's tables only ---------- */
+function build(r){
+  const res = rows(r.results), lk = rows(r.links), dec = rows(r.decisions), nodes = {};
+  res.forEach(x => { nodes[x.unique_id] = { id: x.unique_id, name: x.institution_name, tier: blank(x.tier_1_2_3) ? null : +x.tier_1_2_3,
+    rel: blank(x.rel_gov) ? '' : x.rel_gov, relSheet: blank(x.rel_gov_sheet) ? '' : x.rel_gov_sheet, origin: x.origin || 'original',
+    status: x.p2_status || '', issues: blank(x.p2_issues) ? '' : x.p2_issues, note: blank(x.p2_note) ? '' : x.p2_note, row: x }; });
+  const links = lk.filter(l => nodes[l.from_id] && nodes[l.to_id]).map(l => ({ type: l.type, f: l.from_id, t: l.to_id, directed: l.directed === 'yes', source: l.source || '' }));
+  // if the dataset has no links tab (e.g. Phase 1), read administrative links from the parent-id columns
+  if (!r.links) res.forEach(x => [0, 1, 2].forEach(k => splitIds(x[`tier_${k}_parent_id`]).forEach(p => { if (nodes[p] && +x.tier_1_2_3 === k + 1) links.push({ type: 'administrative', f: p, t: x.unique_id, directed: true, source: 'results' }); })));
+  const progress = (r.datasets || []).find(d => d.dataset === (r.dataset || DS)) || r.progress || {};
+  return { nodes, links, dec, log: r.log || [], progress, hasLinks: !!r.links, hasDec: !!r.decisions };
 }
-function pathOf(id){ const p = []; let x = id, guard = 0; while (guard++ < 10){ const ps = parentsOf(x); if (!ps.length) break; x = ps[0].p; p.unshift(N(x).name); } return p; }
-
-/* ---------- edits ---------- */
-function newId(){ S.seq = (S.seq || 0) + 1; let id; do { id = `${DATA.code}_A${pad(S.seq)}`; } while (S.nodes[id] && ++S.seq); return id; }
-function linkTo(c, p){ if (!canLink(c, p)) return false; S.links.push({ c, p, src: 'p2' }); return true; }
-function unlink(c, p){ S.links = S.links.filter(l => !(l.c === c && l.p === p)); }
-function moveTo(c, from, to){
-  if (to && !canLink(c, to) && !S.links.some(l => l.c === c && l.p === to)) return toast('Can’t: that would put it under itself');
-  act(() => { if (from) unlink(c, from); if (to) linkTo(c, to); });
-  const iss = issues(c); if (iss.length) toast('Moved. Check: ' + iss[0]); else toast('Moved');
-}
-
-/* ---------- changes since Phase 1 ---------- */
-function changes(){
-  const out = [], B = BASE;
-  Object.values(S.nodes).forEach(x => {
-    const b = B.nodes[x.id];
-    if (!b){ out.push({ id: x.id, kind: 'added', text: `Added “${x.name}” (${tierTxt(x.tier)})` }); return; }
-    if (b.name !== x.name) out.push({ id: x.id, kind: 'renamed', text: `Renamed “${b.name}” → “${x.name}”` });
-    if (b.tier !== x.tier) out.push({ id: x.id, kind: 'tier', text: `${x.name}: tier ${b.tier ?? '?'} → ${x.tier ?? '?'}` });
-  });
-  Object.values(B.nodes).forEach(b => { if (!S.nodes[b.id]) out.push({ id: null, kind: 'removed', text: `Removed “${b.name}”` }); });
-  const k = l => l.c + '>' + l.p, bs = new Set(B.links.map(k)), ss = new Set(S.links.map(k));
-  S.links.forEach(l => { if (!bs.has(k(l))) out.push({ id: l.c, kind: 'link+', text: `${N(l.c).name}  now under  ${N(l.p).name}` }); });
-  B.links.forEach(l => { if (!ss.has(k(l))) out.push({ id: S.nodes[l.c] ? l.c : null, kind: 'link−', text: `${B.nodes[l.c].name}  no longer under  ${B.nodes[l.p].name}` }); });
-  Object.entries(S.notes || {}).forEach(([id, t]) => { if (t && S.nodes[id]) out.push({ id, kind: 'note', text: `${N(id).name}: note “${t}”` }); });
-  return out;
-}
-
-/* ---------- export (same columns as the Phase 1 results, so 1_networkGraph.R can read it) ---------- */
-const LEVELS = [0, 1, 2];
-function exportTable(){
-  const head = ['unique_id', 'institution_name', 'tier_1_2_3', ...LEVELS.map(k => `tier_${k}_parent_name`),
-    ...LEVELS.flatMap(k => [`tier_${k}_parent_name_clean`, `tier_${k}_parent_id`]), 'origin', 'p2_status', 'p2_issues', 'p2_note'];
-  const raw = {}; DATA.rows.forEach(r => raw[r.unique_id] = r);
-  const ch = changes(), touched = new Set(ch.map(c => c.id));
-  const rows = Object.values(S.nodes).sort((a, b) => a.id.localeCompare(b.id)).map(x => {
-    const t = x.tier, cols = {};
-    LEVELS.forEach(k => cols[k] = []);
-    if (t != null && t >= 1){
-      parentsOf(x.id).forEach(l => cols[t - 1].push(l.p));                 // direct parents
-      const anc = [...ancestors(x.id)].filter(a => !parentsOf(x.id).some(l => l.p === a));
-      anc.forEach(a => { const at = N(a).tier; if (at != null && at < t - 1 && cols[at]) cols[at].push(a); });
-    }
-    const r = raw[x.id];
-    return [x.id, x.name, t ?? 'NA', ...LEVELS.map(k => r ? (r[`tier_${k}_parent_name`] || 'NA') : 'NA'),
-      ...LEVELS.flatMap(k => cols[k].length ? [cols[k].map(a => N(a).name).join('; '), cols[k].join('; ')] : ['NA', 'NA']),
-      x.origin, !BASE.nodes[x.id] ? 'added' : touched.has(x.id) ? 'edited' : 'unchanged', issues(x.id).join(' | ') || 'NA', (S.notes || {})[x.id] || 'NA'];
-  });
-  return [head, ...rows];
-}
-function exportLinks(){
-  const B = new Set(BASE.links.map(l => l.c + '>' + l.p));
-  return [['child_id', 'child_name', 'child_tier', 'parent_id', 'parent_name', 'parent_tier', 'source'],
-    ...S.links.map(l => [l.c, N(l.c).name, N(l.c).tier ?? 'NA', l.p, N(l.p).name, N(l.p).tier ?? 'NA', B.has(l.c + '>' + l.p) ? (l.src === 'derived' ? 'phase 1 (from row data)' : l.src === 'higher' ? 'phase 1 (skips a tier)' : 'phase 1') : 'phase 2'])];
-}
-const csvCell = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-const toCSV = t => t.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
-function download(name, text, mime){
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Downloaded ' + name);
-}
+const linksOf = (id, type) => D.links.filter(l => (!type || l.type === type) && (l.f === id || l.t === id));
+const adminParents = id => D.links.filter(l => l.type === 'administrative' && l.t === id).map(l => l.f);
+const inHier = id => D.links.some(l => l.type === 'administrative' && (l.f === id || l.t === id));
+const nodeShown = id => { const x = D.nodes[id]; return !!(UI.showN[x.rel] && UI.showN[x.origin]); };
 
 /* ---------- rendering ---------- */
+function stamp(){
+  const p = D.progress || {}, sec = d => d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+  $('#stamp').innerHTML = `${p.saved ? `Last saved ${esc(fmtTime(p.saved))}${p.by ? ' by <b>' + esc(p.by) + '</b>' : ''} · ` : ''}${SRC ? `checked ${esc(sec(CHECKED))}` : 'demo snapshot'}`;
+}
+// every POLL_MS: ask only for the dataset list (when each was last saved); reload the tables only after a new save
+async function poll(){
+  if (!SRC || !DS || BUSY || document.hidden || !$('#auto').checked) return;
+  BUSY = true;
+  try {
+    const r = await api({}), d = (r.datasets || []).find(x => x.dataset === DS);
+    LIST = (r.datasets || []).filter(x => x.tabs && x.tabs.includes('results')); CHECKED = new Date();
+    if (d && String(d.saved) !== String(D.progress.saved)) await load(DS); else { if (d) D.progress = d; stamp(); }
+  } catch (e){ $('#stamp').innerHTML = `<span style="color:var(--bad);font-weight:600">⚠ Can’t reach the results sheet</span> · retrying`; }
+  BUSY = false;
+}
+function startPolling(){ clearInterval(TIMER); if (SRC) TIMER = setInterval(poll, POLL_MS); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 function render(){
-  const all = Object.keys(S.nodes), ch = changes(), probs = all.filter(id => issues(id).length);
-  const added = all.filter(id => !BASE.nodes[id]).length;
-  $('#sum').textContent = `${all.length} institutions (${added} added) · ${ch.length} change${ch.length === 1 ? '' : 's'} since Phase 1`;
-  $('#undoBtn').disabled = !UNDO.length;
-  const tabBtn = ([k, l]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${l}</button>`;
-  $('#nav').innerHTML = [['tree', 'Step 1: List all institutions'], ['map', 'Step 2: Arrange institutions'], ['checks', `Step 3: Verify checks <span class="badge ${probs.length ? 'warn' : ''}">${probs.length}</span>`]].map(tabBtn).join('')
-    + '<span style="flex:1"></span>' + tabBtn(['changes', `Changes <span class="badge">${ch.length}</span>`]);
-  if (UI.tab === 'map'){
-    if (!$('#net')){ $('#main').innerHTML = mapSkeleton(); initNet(); }
-    $('#detail').innerHTML = renderDetail();
-    syncNet();
-  } else {
-    if (NET){ NET.destroy(); NET = null; UI.breaking = false; UI.connect = false; }
-    $('#main').innerHTML = UI.tab === 'tree' ? renderTree() : UI.tab === 'changes' ? renderChanges(ch) : renderChecks(probs);
-  }
-  renderModal();
+  const ae = document.activeElement, keep = ae && ae.id === 'q' ? [ae.selectionStart, ae.selectionEnd] : null;
+  $('#dsSel').innerHTML = LIST.map(d => `<option value="${esc(d.dataset)}" ${d.dataset === DS ? 'selected' : ''}>${esc(d.dataset)}</option>`).join('');
+  stamp();
+  setTimeout(() => { if (keep && $('#q')){ $('#q').focus(); $('#q').setSelectionRange(...keep); } }, 0);
+  const tabs = [['overview', 'Overview'], ['network', 'Network'], ['inst', 'Institutions'], ['links', 'Links'], ['review', 'Review progress']];
+  $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${l}</button>`).join('');
+  if (UI.tab !== 'network' && NET){ NET.destroy(); NET = null; }
+  if (UI.tab === 'network'){ if (!NET) { $('#main').innerHTML = netSkeleton(); initNet(); } else syncNet(); $('#detail').innerHTML = detail(); $('#nshow').innerHTML = showBar(); return; }
+  const sc = $('#main .scroll'), top = sc && UI.lastTab === UI.tab ? sc.scrollTop : 0;
+  $('#main').innerHTML = UI.tab === 'overview' ? overview() : UI.tab === 'inst' ? instTable() : UI.tab === 'links' ? linkTable() : review();
+  const s2 = $('#main .scroll'); if (s2 && top) s2.scrollTop = top;
+  UI.lastTab = UI.tab;
 }
-
-function nodeRow(id, ctx, depth){
-  const x = N(id), kids = childrenOf(id).map(l => l.c).sort(byTierName), ps = parentsOf(id);
-  const open = !UI.closed.has(id + '@' + ctx), iss = issues(id);
-  const others = ps.filter(l => l.p !== ctx).map(l => N(l.p).name);
-  return `<div class="node ${UI.sel === id ? 'sel' : ''}" draggable="true" data-act="sel" data-id="${esc(id)}" data-ctx="${esc(ctx)}">
-    <span class="car" data-act="toggle" data-k="${esc(id + '@' + ctx)}">${kids.length ? (open ? '▾' : '▸') : ''}</span>
-    <span class="tier ${iss.length ? 'bad' : ''}" title="${esc(iss.join('\n'))}">${tierTxt(x.tier)}</span>
-    <span class="nm" title="${esc(x.name)}">${esc(x.name)}</span>
-    ${x.origin === 'inferred' ? '<span class="tag inferred" title="Named as a parent in Phase 1; not in the original list">new parent</span>' : ''}
-    ${x.origin === 'added' ? '<span class="tag added">added</span>' : ''}
-    ${others.length ? `<span class="tag multi" title="Also under: ${esc(others.join('; '))}">+${others.length} parent${others.length > 1 ? 's' : ''}</span>` : ''}
-    ${iss.length ? `<span class="tag warn" title="${esc(iss.join('\n'))}">!</span>` : ''}
-    ${kids.length ? `<span class="muted" style="font-size:11px">${kids.length}</span>` : ''}
+// horizontal bar list: [{k (label html), v, color, tip}]
+function hbars(items, max){
+  max = max || Math.max(1, ...items.map(i => i.v));
+  return `<div class="hbars">${items.map(i => `<div class="hb" data-tip="${esc(i.tip || '')}"><div class="k">${i.k}</div>
+    <div class="track"><div class="fill" style="width:${(i.v / max * 88).toFixed(1)}%;background:${i.color || 'var(--bar)'}"></div><span class="v">${i.v}</span></div></div>`).join('')}</div>`;
+}
+const relKey = r => { const x = relOf(r); return `<span class="key ${x[3]}" style="background:var(${x[2]})"></span>${x[1]}`; };
+function overview(){
+  const ns = Object.values(D.nodes), n = ns.length, by = (f, k) => ns.filter(x => f(x) === k).length;
+  const lt = LTYPE.map(([k, l, c]) => ({ k: `<span class="key" style="background:var(${c})"></span>${l}`, v: D.links.filter(x => x.type === k).length, color: `var(${c})`, tip: `${l} links: ${D.links.filter(x => x.type === k).length}` }));
+  const dk = [...new Set(D.dec.map(d => d.decision_id))], chk = dk.filter(k => D.dec.find(d => d.decision_id === k).checked_by_person === 'yes').length;
+  const deg = ns.map(x => ({ x, d: linksOf(x.id).length })).sort((a, b) => b.d - a.d).slice(0, 10);
+  const outside = ns.filter(x => !inHier(x.id)).length;
+  return `<div class="scroll">
+  <div class="tiles">
+    <div class="card tile"><div class="lab">Institutions</div><div class="num">${n}</div><div class="sub">${ORIGIN.map(([k, l]) => `${by(x => x.origin, k)} ${l.toLowerCase()}`).join(' · ')}</div></div>
+    <div class="card tile"><div class="lab">Links</div><div class="num">${D.links.length}</div><div class="sub">${lt.map(o => `${o.v} ${o.tip.split(' links')[0].toLowerCase()}`).join(' · ')}</div></div>
+    <div class="card tile"><div class="lab">Tool decisions checked</div><div class="num">${D.hasDec ? `${chk}<span class="muted" style="font-size:18px"> / ${dk.length}</span>` : '—'}</div>
+      <div class="sub">${D.hasDec ? `${dk.length ? Math.round(chk / dk.length * 100) : 0}% checked by a person` : 'no decisions tab for this dataset'}</div></div>
+    <div class="card tile"><div class="lab">Still open</div><div class="num">${D.progress.open ?? '—'}</div><div class="sub">unchecked decisions, unresolved names and tier problems, at the last save</div></div>
   </div>
-  ${kids.length && open && depth < 12 ? `<div class="kids">${kids.map(k => nodeRow(k, id, depth + 1)).join('')}</div>` : ''}`;
-}
-function renderTree(){
-  const q = norm(UI.q);
-  const tops = Object.keys(S.nodes).filter(id => !parentsOf(id).length).sort(byTierName);
-  let body;
-  if (q){
-    const hits = Object.keys(S.nodes).filter(id => norm(N(id).name).includes(q)).sort(byTierName);
-    body = hits.length ? hits.map(id => `<div class="node ${UI.sel === id ? 'sel' : ''}" data-act="sel" data-id="${esc(id)}">
-      <span class="tier">${tierTxt(N(id).tier)}</span><span class="nm">${esc(N(id).name)}<br><span class="muted" style="font-size:12px">${esc([DATA.code, ...pathOf(id)].join(' › '))}</span></span></div>`).join('')
-      : `<div class="empty">No institution matches “${esc(UI.q)}”. <button class="small" data-act="addNew" data-name="${esc(UI.q)}">Add it</button></div>`;
-  } else {
-    body = `<div class="node root" data-act="sel" data-id="" data-ctx="" data-root="1" title="Drop here to make an institution top-level">
-      <span class="car">▾</span><span class="tier">—</span><span class="nm">${esc(DATA.code)} · ${esc(DATA.label)}</span><span class="muted" style="font-size:11px">${tops.length}</span></div>
-      <div class="kids">${tops.map(id => nodeRow(id, '', 0)).join('')}</div>`;
-  }
-  return `<div class="intro"><b>Step 1. Make sure every relevant ${esc(DATA.label)} institution is listed.</b>
-    Below is everything Phase 1 found. Search for each institution you know of; if one is missing, add it with <b>+ Add institution</b>,
-    or add many at once with <b>Bulk add</b> (paste from Excel or load a CSV). Give each a tier and, if you know it, a parent.
-    Don’t worry about getting the arrangement exactly right here: that is Step 2. Ctrl+Z undoes.</div>
-  <div class="row" style="margin-bottom:12px"><button class="primary" data-act="addNew">+ Add institution</button><button data-act="bulk">Bulk add</button>
-    <span style="flex:1"></span><button data-act="tab" data-k="map">Next: Step 2 →</button></div>
-  <div class="scroll panes"><div class="split">
-    <div class="card">
-      <div class="tools"><input type="search" id="q" placeholder="Find an institution…" value="${esc(UI.q)}">
-        <button class="small" data-act="expandAll">Expand all</button><button class="small" data-act="collapseAll">Collapse all</button></div>
-      <div class="legend"><span><span class="tier">t1</span> tier</span><span><span class="tag inferred">new parent</span> named in Phase 1, not in the original list</span>
-        <span><span class="tag added">added</span> added in Phase 2</span><span><span class="tag warn">!</span> suspected issue (see Step 3)</span><span>Dashed link: not drawn on the Phase 1 network map</span></div>
-      <div class="tree" id="tree">${body}</div>
-    </div>
-    <div class="card detail">${renderDetail()}</div>
+  <div class="charts">
+    <div class="card chart"><h3>Institutions by relationship to government</h3>${hbars(REL.map(([k, l, c]) => ({ k: relKey(k), v: by(x => x.rel, k), color: `var(${c})`, tip: `${l}: ${by(x => x.rel, k)} of ${n}` })), n)}</div>
+    <div class="card chart"><h3>Institutions by where they came from</h3>${hbars(ORIGIN.map(([k, l]) => ({ k: l, v: by(x => x.origin, k), tip: `${l}: ${by(x => x.origin, k)} of ${n}` })), n)}
+      <div class="muted" style="font-size:12px;margin-top:6px">${outside} sit outside the administrative hierarchy (named only as funders or partners, or with no links).</div></div>
+    <div class="card chart"><h3>Links by type</h3>${hbars(lt)}</div>
+    <div class="card chart"><h3>Most-connected institutions (all link types)</h3>${hbars(deg.map(o => ({ k: `<a class="lnk" data-act="open" data-id="${esc(o.x.id)}" title="${esc(o.x.name)}">${esc(o.x.name)}</a>`, v: o.d,
+      tip: `${o.x.name}\n${LTYPE.map(([k, l]) => `${l}: ${linksOf(o.x.id, k).length}`).join('\n')}` })))}</div>
   </div></div>`;
 }
-
-function acInput(kind, ph){
-  return `<div class="ac"><input type="text" id="ac-${kind}" data-ac="${kind}" placeholder="${esc(ph)}" autocomplete="off">
-    ${UI.ac && UI.ac.kind === kind ? `<div class="aclist">${UI.ac.items.map((it, i) => `<div class="${i === UI.ac.i ? 'on' : ''}" data-act="acPick" data-i="${i}">
-      <span class="tier">${it.id === '' ? '—' : tierTxt(N(it.id).tier)}</span><span>${esc(it.label)}</span></div>`).join('') || '<div class="muted">No match</div>'}</div>` : ''}</div>`;
+function instRows(){
+  const q = UI.q.toLowerCase();
+  return Object.values(D.nodes).filter(x => (!q || x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)) && (UI.relF === '' || UI.relF === (x.rel || '-')) && (!UI.origF || x.origin === UI.origF));
 }
-function renderDetail(){
-  const id = UI.sel;
-  if (!id && UI.selEdge){
-    const [c, p] = UI.selEdge.split('>');
-    if (N(c) && N(p) && S.links.some(l => l.c === c && l.p === p)) return `<h3 style="margin-top:0">Selected link</h3>
-      <div class="chip"><span class="tier">${tierTxt(N(c).tier)}</span><span class="nm" data-act="sel" data-id="${esc(c)}">${esc(N(c).name)}</span></div>
-      <div class="muted" style="margin:4px 0 4px 10px">is under</div>
-      <div class="chip"><span class="tier">${tierTxt(N(p).tier)}</span><span class="nm" data-act="sel" data-id="${esc(p)}">${esc(N(p).name)}</span></div>
-      <div class="row" style="margin-top:12px"><button class="danger" data-act="unlink" data-c="${esc(c)}" data-p="${esc(p)}">Remove this link</button><span class="muted" style="font-size:12px">or press Delete</span></div>`;
-  }
-  if (!id || !N(id)) return `<div class="empty">Select an institution in the tree to see and edit its parents and children.</div>`;
-  const x = N(id), ps = parentsOf(id), ks = childrenOf(id).sort((a, b) => byTierName(a.c, b.c)), iss = issues(id), exp = expectedTier(id);
-  const bl = new Set(BASE.links.map(l => l.c + '>' + l.p));
-  const chip = (l, other, role) => `<div class="chip ${l.src === 'derived' || l.src === 'higher' ? 'derived' : ''} ${bl.has(l.c + '>' + l.p) ? '' : 'new'}">
-    <span class="tier">${tierTxt(N(other).tier)}</span><span class="nm" data-act="sel" data-id="${esc(other)}">${esc(N(other).name)}</span>
-    ${l.src === 'derived' ? '<span class="muted" style="font-size:11px" title="Phase 1 had no row for the parent below; this comes from a higher parent column of the rows under it">from row data</span>' : ''}
-    ${l.src === 'higher' ? '<span class="muted" style="font-size:11px" title="Phase 1 left the direct parent column empty; this is the nearest parent named above it">skips a tier</span>' : ''}
-    ${!bl.has(l.c + '>' + l.p) ? '<span class="tag added">new link</span>' : ''}
-    <button class="small ghost" data-act="unlink" data-c="${esc(l.c)}" data-p="${esc(l.p)}" title="Remove this link">✕</button></div>`;
-  const editable = x.origin !== 'original';
-  return `<div class="row" style="justify-content:space-between"><span class="mono muted">${esc(x.id)}</span>
-      ${x.origin === 'inferred' ? '<span class="tag inferred">new parent</span>' : x.origin === 'added' ? '<span class="tag added">added</span>' : '<span class="tag multi">original</span>'}</div>
-    ${editable ? `<label class="f" style="margin-top:6px">Name<input type="text" id="rename" value="${esc(x.name)}"></label>` : `<h2>${esc(x.name)}</h2>`}
-    <div class="muted" style="font-size:12px">${esc([DATA.code, ...pathOf(id)].join(' › '))}</div>
-    <div class="row" style="margin-top:10px"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Tier
-      <select data-act="setTier" style="width:auto">${['', ...TIERS].map(t => `<option value="${t}" ${(x.tier ?? '') === t ? 'selected' : ''}>${t === '' ? '?' : t}</option>`).join('')}</select></label>
-      ${x.tier !== exp ? `<button class="small" data-act="fixTier">Set tier to ${exp} (fits its parent${ps.length > 1 ? 's' : ''})</button>` : ''}</div>
-    ${iss.map(t => `<div class="warnbox issue">⚠ ${esc(t)}</div>`).join('')}
-    <h3>Parents (${ps.length})</h3>
-    <div class="chips">${ps.map(l => chip(l, l.p)).join('') || `<div class="muted" style="font-size:13px">None: sits directly under ${esc(DATA.code)}.</div>`}</div>
-    <div style="margin-top:6px">${acInput('parent', 'Add a parent: type a name…')}</div>
-    ${(HINTS[id] || []).filter(h => !h.id || (S.nodes[h.id] && !ps.some(l => l.p === h.id))).map(h => `<div class="warnbox" style="background:var(--panel2);color:var(--text)">
-      Phase 1 also named <b>${esc(h.name)}</b> in the tier_${h.k} parent column (not used, as this is a tier-${x.tier ?? '?'} institution).
-      ${h.id ? (canLink(id, h.id) ? `<button class="small" data-act="hintLink" data-p="${esc(h.id)}">Make it a parent</button>` : '') : (UI.tab === 'tree' ? `<button class="small" data-act="addNew" data-name="${esc(h.name)}" data-child="${esc(id)}">Add it as a new institution</button>` : '<span class="muted">Not listed: add it in Step 1.</span>')}</div>`).join('')}
-    <h3>Children (${ks.length})</h3>
-    <div class="chips">${ks.map(l => chip(l, l.c)).join('') || '<div class="muted" style="font-size:13px">None.</div>'}</div>
-    <div style="margin-top:6px">${acInput('child', 'Put an existing institution under this one…')}</div>
-    ${UI.tab === 'tree' ? `<div class="row" style="margin-top:6px"><button class="small" data-act="addNew" data-parent="${esc(id)}">+ Add a new institution under this one</button></div>` : ''}
-    <h3>Note</h3>
-    <textarea id="note" rows="2" placeholder="Why the change, or a source (optional)">${esc((S.notes || {})[id] || '')}</textarea>
-    ${x.origin === 'added' ? `<div class="row" style="margin-top:14px"><button class="small danger" data-act="del">Delete this added institution</button></div>` : ''}`;
+const names = ids => ids.map(i => D.nodes[i] ? D.nodes[i].name : i).join('; ');
+function instTable(){
+  const cols = [['unique_id', 'ID'], ['name', 'Institution'], ['tier', 'Tier'], ['rel', 'Relationship'], ['origin', 'Origin'], ['parents', 'Admin parents'], ['funders', 'Funded by'], ['funds', 'Funds'], ['impl', 'Implementation partners'], ['issues', 'Open issues']];
+  const val = (x, k) => k === 'unique_id' ? x.id : k === 'parents' ? names(adminParents(x.id)) : k === 'funders' ? names(D.links.filter(l => l.type === 'funding' && l.t === x.id).map(l => l.f))
+    : k === 'funds' ? names(D.links.filter(l => l.type === 'funding' && l.f === x.id).map(l => l.t)) : k === 'impl' ? names(linksOf(x.id, 'implementation').map(l => l.f === x.id ? l.t : l.f))
+    : k === 'tier' ? (x.tier ?? '') : k === 'origin' ? (ORIGIN.find(o => o[0] === x.origin) || [0, x.origin])[1] : x[k] ?? '';
+  const rs = instRows().map(x => ({ x, v: Object.fromEntries(cols.map(([k]) => [k, val(x, k)])) }));
+  const s = UI.sort; rs.sort((a, b) => { const A = a.v[s.k], B = b.v[s.k]; const c = typeof A === 'number' && typeof B === 'number' ? A - B : String(A).localeCompare(String(B), undefined, { numeric: true }); return s.asc ? c : -c; });
+  return `<div class="filters"><input type="search" id="q" placeholder="Find an institution…" value="${esc(UI.q)}">
+    <select id="relF"><option value="">Any relationship</option>${REL.map(([k, l]) => `<option value="${k || '-'}" ${UI.relF === (k || '-') ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select id="origF"><option value="">Any origin</option>${ORIGIN.map(([k, l]) => `<option value="${k}" ${UI.origF === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="muted">${rs.length} of ${Object.keys(D.nodes).length}</span></div>
+  <div class="scroll card"><table><thead><tr>${cols.map(([k, l]) => `<th data-act="sort" data-k="${k}" class="${s.k === k ? 'sorted' + (s.asc ? ' asc' : '') : ''}">${l}</th>`).join('')}</tr></thead>
+  <tbody>${rs.map(({ x, v }) => `<tr class="click" data-act="open" data-id="${esc(x.id)}">${cols.map(([k]) => `<td${k === 'unique_id' ? ' class="mono"' : ''}>${k === 'rel' ? relKey(x.rel) : esc(v[k])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">No institution matches.</td></tr>`}</tbody></table></div>`;
 }
-
-function renderChanges(ch){
-  const kinds = { added: 'Added', renamed: 'Renamed', tier: 'Tier', 'link+': 'New link', 'link−': 'Link removed', removed: 'Removed', note: 'Note' };
-  return `<div class="intro">Everything changed since Phase 1. Click a row to open that institution. Use <b>Undo</b> (Ctrl+Z) to step back.</div>
-  <div class="scroll"><div class="card">${ch.length ? `<table><thead><tr><th style="width:120px">Change</th><th>What</th></tr></thead><tbody>
-    ${ch.map(c => `<tr class="${c.id ? 'click' : ''}" ${c.id ? `data-act="goto" data-id="${esc(c.id)}"` : ''}><td>${kinds[c.kind]}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table>`
-    : '<div class="empty">No changes yet.</div>'}</div></div>`;
+function linkTable(){
+  const q = UI.q.toLowerCase(), s = UI.lsort;
+  const rs = D.links.filter(l => (!UI.typeF || l.type === UI.typeF) && (!q || (D.nodes[l.f].name + ' ' + D.nodes[l.t].name).toLowerCase().includes(q)))
+    .map(l => ({ l, v: { type: l.type, from: D.nodes[l.f].name, to: D.nodes[l.t].name, source: l.source } }));
+  rs.sort((a, b) => { const c = String(a.v[s.k]).localeCompare(String(b.v[s.k])); return s.asc ? c : -c; });
+  const cols = [['type', 'Type'], ['from', 'From (parent / funder)'], ['to', 'To (child / funded)'], ['source', 'Source']];
+  return `<div class="filters"><input type="search" id="q" placeholder="Find a link by institution name…" value="${esc(UI.q)}">
+    <select id="typeF"><option value="">All types</option>${LTYPE.map(([k, l]) => `<option value="${k}" ${UI.typeF === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="muted">${rs.length} of ${D.links.length} · implementation links have no direction</span></div>
+  <div class="scroll card"><table><thead><tr>${cols.map(([k, l]) => `<th data-act="lsort" data-k="${k}" class="${s.k === k ? 'sorted' + (s.asc ? ' asc' : '') : ''}">${l}</th>`).join('')}</tr></thead>
+  <tbody>${rs.map(({ l, v }) => `<tr><td><span class="key" style="background:var(${LTYPE.find(t => t[0] === l.type)[2]})"></span> ${esc(LTYPE.find(t => t[0] === l.type)[1])}</td>
+    <td><a class="lnk" data-act="open" data-id="${esc(l.f)}">${esc(v.from)}</a></td><td><a class="lnk" data-act="open" data-id="${esc(l.t)}">${esc(v.to)}</a></td><td class="muted">${esc(v.source)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No links.</td></tr>'}</tbody></table></div>`;
 }
-function renderChecks(probs){
-  return `<div class="intro"><b>Step 3. Clear the checks.</b> These institutions’ tiers don’t fit their place in the hierarchy, or they have no parent.
-    Fix the tier here, or click a row to open it on the map and move it. Some come from Phase 1. When the list is empty (or what’s left is right as it is), export the results.</div>
-  <div class="scroll"><div class="card">${probs.length ? `<table><thead><tr><th>Institution</th><th style="width:60px">Tier</th><th>Problem</th><th></th></tr></thead><tbody>
-    ${probs.sort(byTierName).map(id => `<tr class="click" data-act="goto" data-id="${esc(id)}"><td>${esc(N(id).name)}<div class="muted" style="font-size:12px">${esc([DATA.code, ...pathOf(id)].join(' › '))}</div></td>
-      <td>${tierTxt(N(id).tier)}</td><td>${issues(id).map(esc).join('<br>')}</td>
-      <td>${N(id).tier !== expectedTier(id) ? `<button class="small" data-act="fixTierRow" data-id="${esc(id)}">Set tier ${expectedTier(id)}</button>` : ''}</td></tr>`).join('')}</tbody></table>`
-    : '<div class="empty">No problems found.</div>'}</div></div>`;
+function review(){
+  if (!D.hasDec) return `<div class="empty">This dataset has no decisions tab (only the Phase 2 network editor writes one).</div>`;
+  const ids = [...new Set(D.dec.map(d => d.decision_id))], first = id => D.dec.find(d => d.decision_id === id);
+  const kinds = [...new Set(D.dec.map(d => d.kind))];
+  const prog = kinds.map(k => { const ks = ids.filter(i => first(i).kind === k), c = ks.filter(i => first(i).checked_by_person === 'yes').length; return { k, n: ks.length, c }; });
+  const byWho = {}; ids.forEach(i => { const d = first(i); if (d.checked_by_person === 'yes') byWho[d.checked_by || '(no name)'] = (byWho[d.checked_by || '(no name)'] || 0) + 1; });
+  const unres = D.dec.filter(d => d.outcome === 'UNRESOLVED');
+  return `<div class="scroll">
+  <div class="charts">
+    <div class="card chart"><h3>Decisions checked by a person, by kind</h3><div class="hbars">${prog.map(o => `<div class="hb" data-tip="${esc(`${o.k}: ${o.c} of ${o.n} checked`)}"><div class="k">${esc(o.k)}</div>
+      <div class="track"><div class="prog" style="flex:1"><div style="width:${o.n ? o.c / o.n * 100 : 0}%;background:var(--good)"></div></div><span class="v">${o.c} / ${o.n}</span></div></div>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:6px"><span class="key" style="background:var(--good)"></span> checked · grey: not yet</div></div>
+    <div class="card chart"><h3>Checks by reviewer</h3>${Object.keys(byWho).length ? hbars(Object.entries(byWho).sort((a, b) => b[1] - a[1]).map(([w, v]) => ({ k: esc(w), v, tip: `${w}: ${v} decisions checked` }))) : '<div class="muted">No decision checked yet.</div>'}</div>
+  </div>
+  <div class="sec">Recent saves</div>
+  <div class="card">${D.log.length ? `<table><thead><tr><th>When</th><th>By</th><th>Changes</th><th>Still open</th></tr></thead><tbody>${D.log.slice().reverse().map(r => `<tr><td>${esc(fmtTime(r[0]))}</td><td>${esc(r[3])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No saves logged.</div>'}</div>
+  <div class="sec">Partner names still unresolved (${unres.length})</div>
+  <div class="card">${unres.length ? `<table><thead><tr><th>Institution</th><th>Column</th><th>Name as proposed</th><th>Sheet text</th></tr></thead><tbody>${unres.map(d => `<tr><td><a class="lnk" data-act="open" data-id="${esc(d.institution_id)}">${esc(d.institution_name)}</a></td><td>${esc(d.sheet_column)}</td><td>${esc(d.proposed_name)}</td><td class="muted" style="font-size:12px">${esc(d.sheet_text)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None.</div>'}</div>
+  </div>`;
 }
 
-/* add-institution form */
-function renderModal(){
-  const m = UI.modal, el = $('#modal');
-  if (!m){ el.innerHTML = ''; return; }
-  if (m.type === 'bulk') return el.innerHTML = renderBulk(m);
-  if (m.type === 'drop') return el.innerHTML = renderDrop(m);
-  const sim = m.name.trim().length > 2 ? Object.values(S.nodes).map(x => ({ x, s: norm(x.name) === norm(m.name) ? 1 : dice(x.name, m.name) })).filter(o => o.s >= 0.45).sort((a, b) => b.s - a.s).slice(0, 4) : [];
-  const exp = m.parents.length ? Math.max(...m.parents.map(p => N(p).tier ?? 0)) + 1 : 0;
-  el.innerHTML = `<div class="modalbg" data-act="modalBg"><div class="card modal">
-    <h2>Add a missing institution</h2>
-    ${m.child && S.nodes[m.child] ? `<div class="muted" style="font-size:13px">It will become a parent of “${esc(N(m.child).name)}”.</div>` : ''}
-    <label class="f">Name<input type="text" id="m-name" value="${esc(m.name)}" placeholder="Full name, e.g. “DESNZ: Local Net Zero Hubs”"></label>
-    ${sim.length ? `<div class="warnbox">Already listed? ${sim.map(o => `<button class="small ghost" data-act="goto" data-id="${esc(o.x.id)}">${esc(o.x.name)} (${tierTxt(o.x.tier)})</button>`).join(' ')}</div>` : ''}
-    <div class="f" style="font-size:13px;color:var(--muted)">Parent(s)</div>
-    <div class="chips">${m.parents.map(p => `<div class="chip"><span class="tier">${tierTxt(N(p).tier)}</span><span>${esc(N(p).name)}</span>
-      <button class="small ghost" data-act="mUnparent" data-p="${esc(p)}">✕</button></div>`).join('') || `<div class="muted" style="font-size:13px">None: top level, directly under ${esc(DATA.code)}.</div>`}</div>
-    ${acInput('mparent', 'Add a parent: type a name…')}
-    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Tier
-      <select id="m-tier" style="width:auto">${TIERS.map(t => `<option value="${t}" ${m.tier === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      ${m.tier !== exp ? `<span style="color:var(--warn);font-size:12px">Its parent suggests tier ${exp}</span>` : ''}</label>
-    <label class="f">Note or source (optional)<input type="text" id="m-note" value="${esc(m.note)}" placeholder="e.g. a web address"></label>
-    <div class="row" style="justify-content:flex-end"><button data-act="modalClose">Cancel</button>
-      <button class="primary" data-act="mCreate" ${m.name.trim() ? '' : 'disabled'}>Add institution</button></div>
-  </div></div>`;
-}
-
-/* ---------- network map ---------- */
-const TCOL = { '-1': '#3b4250', 0: '#377EB8', 1: '#4DAF4A', 2: '#984EA3', 3: '#FF7F00' };
-const RSTEP = 300, ROOT = '__root', ISSUE = '#d62728';   // red is kept for suspected issues only
-let NET = null, ND = null, ED = null, DRAG = null;
-function radialLayout(){
-  const pos = {}, placed = new Set(), order = [];
-  let leaves = 0;
-  const walk = (id, depth) => {
-    placed.add(id);
-    const angs = [];
-    childrenOf(id).map(l => l.c).sort(byTierName).forEach(k => { if (!placed.has(k)) angs.push(walk(k, depth + 1)); });
-    const a = angs.length ? (Math.min(...angs) + Math.max(...angs)) / 2 : leaves++;
-    order.push([id, a, depth]); return a;
-  };
-  Object.keys(S.nodes).filter(id => !parentsOf(id).length).sort(byTierName).forEach(t => walk(t, 1));
-  Object.keys(S.nodes).forEach(id => { if (!placed.has(id)) walk(id, 1); });
+/* ---------- network ---------- */
+let NET = null, ND = null, ED = null;
+const RSTEP = 260;
+function layout(){
+  const ids = Object.keys(D.nodes), pos = {}, placed = new Set(), order = []; let leaves = 0;
+  const kids = id => D.links.filter(l => l.type === 'administrative' && l.f === id).map(l => l.t).sort((a, b) => (D.nodes[a].tier ?? 9) - (D.nodes[b].tier ?? 9) || D.nodes[a].name.localeCompare(D.nodes[b].name));
+  const walk = (id, depth) => { placed.add(id); const angs = []; kids(id).forEach(k => { if (!placed.has(k)) angs.push(walk(k, depth + 1)); }); const a = angs.length ? (Math.min(...angs) + Math.max(...angs)) / 2 : leaves++; order.push([id, a, depth]); return a; };
+  const outs = ids.filter(id => !inHier(id)); outs.forEach(id => placed.add(id));
+  ids.filter(id => !adminParents(id).length && !placed.has(id)).sort((a, b) => (D.nodes[a].tier ?? 9) - (D.nodes[b].tier ?? 9)).forEach(id => walk(id, 1));
+  ids.forEach(id => { if (!placed.has(id)) walk(id, 1); });
   const n = Math.max(leaves, 1);
-  order.forEach(([id, a, depth]) => {
-    const t = N(id).tier, r = (t != null ? t + 1 : depth) * RSTEP, ang = 2 * Math.PI * a / n - Math.PI / 2;
-    pos[id] = [Math.round(r * Math.cos(ang)), Math.round(r * Math.sin(ang))];
-  });
+  order.forEach(([id, a, depth]) => { const t = D.nodes[id].tier, r = (t != null ? t + 1 : depth) * RSTEP, g = 2 * Math.PI * a / n - Math.PI / 2; pos[id] = [r * Math.cos(g), r * Math.sin(g)]; });
+  // outside the hierarchy: outer ring, ordered by where their partners sit
+  const near = outs.map(id => { const ps = linksOf(id).map(l => pos[l.f === id ? l.t : l.f]).filter(Boolean); return [id, ps.length ? Math.atan2(ps.reduce((s, p) => s + p[1] / Math.hypot(...p), 0), ps.reduce((s, p) => s + p[0] / Math.hypot(...p), 0)) : 0]; }).sort((a, b) => a[1] - b[1]);
+  near.forEach(([id], i) => { const g = -Math.PI / 2 + 2 * Math.PI * i / Math.max(near.length, 1), r = 5.4 * RSTEP + (i % 2) * RSTEP * 0.3; pos[id] = [r * Math.cos(g), r * Math.sin(g)]; });
   return pos;
 }
-// Every node keeps a position once it has one, so editing never makes the picture jump.
-function ensurePositions(){
-  S.pos ||= {};
-  const missing = Object.keys(S.nodes).filter(id => !S.pos[id]);
-  if (!missing.length) return;
-  const L = radialLayout(), fresh = missing.length === Object.keys(S.nodes).length;
-  missing.forEach((id, i) => {
-    const pp = fresh ? null : parentsOf(id).map(l => S.pos[l.p]).find(Boolean);
-    if (!pp){ S.pos[id] = L[id]; return; }
-    const a = Math.atan2(pp[1], pp[0]) + ((i % 5) - 2) * 0.05, r = Math.hypot(pp[0], pp[1]) + RSTEP * 0.7;
-    S.pos[id] = [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))];
-  });
+function netSkeleton(){
+  return `<div class="split"><div class="card mapcard">
+    <div class="tools"><input type="search" id="find" placeholder="Find an institution…" style="flex:1;min-width:180px" list="findl"><datalist id="findl">${Object.values(D.nodes).map(x => `<option value="${esc(x.name)}">`).join('')}</datalist>
+      <button data-act="fit">Fit</button><span class="muted" style="font-size:12px">Rings: tier 0 (inner) → tier 3; outer ring: outside the hierarchy</span></div>
+    <div class="legend" id="nshow"></div>
+    <div class="legend"><b>Links:</b>${LTYPE.map(([k, l, c]) => `<label><input type="checkbox" data-showl="${k}" ${UI.showL[k] ? 'checked' : ''}><span style="color:var(${c});font-weight:700">${k === 'implementation' ? '┄' : '━▸'}</span> ${l}</label>`).join('')}</div>
+    <div id="net"></div></div>
+    <div class="card detail" id="detail"></div></div>`;
 }
-function netNodes(){
-  const text = getCss('--text') || '#1b1f24', halo = getCss('--panel') || '#fff';
-  const out = [{ id: ROOT, label: DATA.code, shape: 'square', size: 22, x: 0, y: 0, fixed: true,
-    color: { background: TCOL[-1], border: TCOL[-1] }, font: { size: 30, color: text, strokeWidth: 4, strokeColor: halo },
-    title: `${DATA.label}\nDrop an institution here to make it top level` }];
-  Object.values(S.nodes).forEach(x => {
-    const c = TCOL[x.tier] || '#999999', iss = issues(x.id), big = x.tier != null && x.tier <= 0;
-    const fill = x.origin === 'inferred' ? '#ffffff' : c;
-    out.push({ id: x.id, x: S.pos[x.id][0], y: S.pos[x.id][1], shape: 'dot', size: big ? 14 : 10,
-      label: (iss.length ? '⚠ ' : '') + (x.name.length > 36 ? x.name.slice(0, 34) + '…' : x.name),
-      shadow: iss.length ? { enabled: true, color: 'rgba(214,39,40,0.85)', size: 16, x: 0, y: 0 } : false,
-      color: { background: fill, border: iss.length ? ISSUE : c, highlight: { background: fill, border: '#111' }, hover: { background: fill, border: '#111' } },
-      borderWidth: iss.length ? 3.5 : x.origin === 'inferred' ? 2.5 : 1.5, borderWidthSelected: 4,
-      shapeProperties: { borderDashes: x.origin === 'added' ? [4, 3] : false },
-      font: { size: big ? 16 : 12, color: text, strokeWidth: 3, strokeColor: halo },
-      title: `${x.name}\n${tierTxt(x.tier)} · ${x.origin === 'inferred' ? 'new parent (named in Phase 1)' : x.origin}${iss.length ? '\n⚠ ' + iss.join('\n⚠ ') : ''}` });
-  });
-  return out;
+function showBar(){
+  const c = k => Object.values(D.nodes).filter(x => x.rel === k || x.origin === k).length;
+  return `<b>Institutions:</b>${REL.map(([k, l, v, sh]) => `<label><input type="checkbox" data-shown="${k}" ${UI.showN[k] ? 'checked' : ''}><span class="key ${sh}" style="background:var(${v})"></span>${l} (${Object.values(D.nodes).filter(x => x.rel === k).length})</label>`).join('')}
+    <span style="color:var(--border)">|</span>${ORIGIN.map(([k, l]) => `<label><input type="checkbox" data-shown="${k}" ${UI.showN[k] ? 'checked' : ''}>${l} (${Object.values(D.nodes).filter(x => x.origin === k).length})</label>`).join('')}`;
 }
-function netEdges(){
-  const bl = new Set(BASE.links.map(l => l.c + '>' + l.p));
-  const out = S.links.map(l => { const nw = !bl.has(l.c + '>' + l.p); return { id: l.c + '>' + l.p, from: l.p, to: l.c,
-    dashes: l.src === 'derived' || l.src === 'higher', width: nw ? 2.5 : 1.2,
-    color: { color: nw ? '#0f9aa6' : '#9aa4b2', highlight: '#c23a3a', hover: '#5f6b7a', opacity: nw ? 1 : 0.8 },
-    title: `${N(l.c).name}\nunder ${N(l.p).name}${nw ? '\n(new link)' : l.src === 'higher' ? '\n(skips a tier)' : l.src === 'derived' ? '\n(from row data)' : ''}` }; });
-  Object.keys(S.nodes).filter(id => !parentsOf(id).length).forEach(id => out.push({ id: 'root>' + id, from: ROOT, to: id, dashes: [2, 5], width: 1,
-    color: { color: '#c9ced6', highlight: '#c9ced6', hover: '#c9ced6', opacity: 0.7 }, title: `${N(id).name}\nhas no parent (top level)` }));
-  return out;
+function netData(){
+  const text = css('--text'), halo = css('--panel'), shown = new Set(Object.keys(D.nodes).filter(nodeShown));
+  const nodes = [...shown].map(id => { const x = D.nodes[id], r = relOf(x.rel), col = css(r[2]), out = !inHier(id);
+    return { id, x: POS[id][0], y: POS[id][1], shape: x.rel ? r[3] : 'dot', size: x.tier === 0 ? 16 : out ? 10 : 12,
+      color: { background: col, border: x.issues ? css('--bad') : text, highlight: { background: col, border: text }, hover: { background: col, border: text } },
+      borderWidth: x.issues ? 3 : 1, label: x.name.length > 34 ? x.name.slice(0, 32) + '…' : x.name, font: { size: x.tier === 0 ? 15 : 11, color: text, strokeWidth: 3, strokeColor: halo },
+      title: `${x.name}\n${out ? 'outside the hierarchy' : 'tier ' + (x.tier ?? '?')} · ${r[1].toLowerCase()} · ${(ORIGIN.find(o => o[0] === x.origin) || [0, x.origin])[1].toLowerCase()}${x.issues ? '\n⚠ ' + x.issues : ''}` }; });
+  const edges = D.links.filter(l => UI.showL[l.type] && shown.has(l.f) && shown.has(l.t)).map((l, i) => { const c = css(LTYPE.find(t => t[0] === l.type)[2]);
+    return { id: l.type + ':' + l.f + '>' + l.t, from: l.f, to: l.t, color: { color: c, highlight: c, hover: c, opacity: l.type === 'administrative' ? 0.9 : 0.55 }, width: l.type === 'administrative' ? 1.8 : 1.1,
+      arrows: { to: { enabled: l.directed, scaleFactor: 0.45 } }, dashes: l.type === 'implementation' ? [3, 4] : false,
+      smooth: l.type === 'administrative' ? false : { enabled: true, type: l.type === 'funding' ? 'curvedCW' : 'curvedCCW', roundness: 0.18 },
+      title: `${D.nodes[l.f].name}\n${l.type === 'administrative' ? 'is the administrative parent of' : l.type === 'funding' ? 'funds' : '↔ implementation partner of'}\n${D.nodes[l.t].name}` }; });
+  return { nodes, edges };
 }
-function syncDS(ds, items){ const keep = new Set(items.map(i => i.id)); ds.remove(ds.getIds().filter(i => !keep.has(i))); ds.update(items); }
-function mapSkeleton(){
-  const tiers = [[-1, 'Jurisdiction'], [0, 'Tier 0'], [1, 'Tier 1'], [2, 'Tier 2'], [3, 'Tier 3']];
-  return `<div class="intro"><b>Step 2. Fix who sits under whom.</b>
-    Drag an institution <b>onto</b> its correct parent and confirm. To remove a link, click <b>Break a link</b>, then click the link. Or select an institution and edit its parents and children on the right.
-    Drag to empty space just to tidy the picture. Scroll to zoom. Ctrl+Z undoes. Missing an institution? Add it in Step 1.
-    <span style="float:right"><button class="small" data-act="tab" data-k="checks">Next: Step 3 →</button></span></div>
-  <div class="scroll panes"><div class="split">
-    <div class="card">
-      <div class="tools">
-        <div class="findwrap"><input type="search" id="find" placeholder="Find an institution on the map…" autocomplete="off"><div id="findlist"></div></div>
-        <button class="small" data-act="zoomIn" title="Zoom in">＋</button><button class="small" data-act="zoomOut" title="Zoom out">−</button>
-        <button class="small" data-act="fit">Fit</button>
-        <button class="small" id="connectBtn" data-act="connect" title="Drag from an institution to its new parent">Draw a link</button>
-        <button class="small" id="breakBtn" data-act="breakMode" title="Then click the link to break">Break a link</button>
-        <button class="small" data-act="relayout" title="Put every institution back on its tier ring">Re-arrange</button>
-      </div>
-      <div class="legend">${tiers.map(([t, l]) => `<span><span class="dot" style="background:${TCOL[t]}"></span>${l}</span>`).join('')}
-        <span><span class="dot" style="background:#fff;border-color:#4DAF4A"></span>new parent from Phase 1</span>
-        <span><span class="dot" style="border:2px dashed #4DAF4A"></span>added in Phase 2</span>
-        <span><span class="dot" style="background:#4DAF4A;border-color:${ISSUE};box-shadow:0 0 5px ${ISSUE}"></span>⚠ red ring: suspected issue (see Step 3)</span><span style="color:#0f9aa6;font-weight:600">━ new link</span><span>┅ link not on the Phase 1 map</span></div>
-      <div id="net"></div>
-    </div>
-    <div class="card detail" id="detail"></div>
-  </div></div>`;
-}
+let POS = {};
 function initNet(){
-  if (typeof vis === 'undefined'){ $('#net').innerHTML = '<div class="empty">The map library didn’t load. Use the List tab.</div>'; return; }
-  ensurePositions();
-  ND = new vis.DataSet(netNodes()); ED = new vis.DataSet(netEdges());
-  NET = new vis.Network($('#net'), { nodes: ND, edges: ED }, {
-    physics: false, layout: { improvedLayout: false },
-    interaction: { hover: true, tooltipDelay: 300, multiselect: false, zoomSpeed: 0.6 },
-    edges: { arrows: { to: { enabled: true, scaleFactor: 0.45 } }, smooth: false },
-    manipulation: { enabled: false, addEdge: (data, cb) => { cb(null); endConnect(); if (data.from === ROOT || data.to === ROOT || data.from === data.to) return; dropDialog(data.from, data.to); } }
-  });
-  NET.on('click', p => {
-    if (p.nodes.length){ const id = p.nodes[0]; if (id === ROOT) return; UI.selEdge = null; if (UI.sel !== id){ UI.sel = id; UI.ac = null; render(); } }
-    else if (p.edges.length && !String(p.edges[0]).startsWith('root>')){
-      if (UI.breaking){ const [c, pp] = p.edges[0].split('>'); endBreak(); UI.selEdge = null; act(() => unlink(c, pp)); toast(`Link removed: ${N(c).name} no longer under ${N(pp).name} (Ctrl+Z undoes)`); return; }
-      UI.sel = null; UI.selEdge = p.edges[0]; render(); }
-  });
-  NET.on('dragStart', p => { if (p.nodes.length && p.nodes[0] !== ROOT){ const id = p.nodes[0]; DRAG = { id, start: NET.getPositions([id])[id] }; } });
-  NET.on('dragEnd', p => {
-    if (!DRAG || !p.nodes.length){ DRAG = null; return; }
-    const id = DRAG.id, start = DRAG.start, at = NET.getPositions([id])[id]; DRAG = null;
-    let best = null, bd = Infinity;
-    for (const [k, q] of Object.entries(NET.getPositions())){ if (k === id) continue; const d = Math.hypot(q.x - at.x, q.y - at.y); if (d < bd){ bd = d; best = k; } }
-    if (best && bd < 28){ ND.update({ id, x: start.x, y: start.y }); dropDialog(id, best === ROOT ? '' : best); return; }
-    S.pos[id] = [Math.round(at.x), Math.round(at.y)]; save();
-  });
+  if (typeof vis === 'undefined'){ $('#net').innerHTML = '<div class="empty">The map library didn’t load.</div>'; return; }
+  POS = layout(); const d = netData(); ND = new vis.DataSet(d.nodes); ED = new vis.DataSet(d.edges);
+  NET = new vis.Network($('#net'), { nodes: ND, edges: ED }, { physics: false, layout: { improvedLayout: false }, interaction: { hover: true, tooltipDelay: 250, dragNodes: false, zoomSpeed: 0.6 }, edges: { selectionWidth: 1.5 } });
+  NET.on('beforeDrawing', ctx => { ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
+    [1, 2, 3, 4, 5.4].forEach(k => { ctx.beginPath(); ctx.arc(0, 0, k * RSTEP, 0, 2 * Math.PI); ctx.stroke(); }); ctx.restore(); });
+  NET.on('click', p => { UI.sel = p.nodes[0] || null; $('#detail').innerHTML = detail(); });
   NET.once('afterDrawing', () => NET.fit());
+  if (UI.sel && D.nodes[UI.sel]) NET.selectNodes([UI.sel]);
 }
-function syncNet(){
-  if (!NET) return;
-  ensurePositions(); syncDS(ND, netNodes()); syncDS(ED, netEdges());
-  if (UI.sel && S.nodes[UI.sel]) NET.selectNodes([UI.sel], false);
-  else if (UI.selEdge && ED.get(UI.selEdge)) NET.selectEdges([UI.selEdge]);
-  else NET.unselectAll();
+function syncNet(){ if (!NET) return; POS = layout(); const d = netData(), sync = (ds, items) => { const k = new Set(items.map(i => i.id)); ds.remove(ds.getIds().filter(i => !k.has(i))); ds.update(items); }; sync(ND, d.nodes); sync(ED, d.edges); }
+function detail(){
+  const id = UI.sel, x = id && D.nodes[id];
+  if (!x) return `<div class="empty">Click an institution on the map (or anywhere in the tables) to see its links.</div>`;
+  const li = ids => ids.length ? `<ul>${ids.map(i => `<li><a data-act="open" data-id="${esc(i)}">${esc(D.nodes[i].name)}</a></li>`).join('')}</ul>` : '<div class="muted" style="font-size:13px">None.</div>';
+  const A = D.links.filter(l => l.type === 'administrative'), F = D.links.filter(l => l.type === 'funding');
+  return `<div class="mono muted">${esc(x.id)}</div><h2>${esc(x.name)}</h2>
+    <div><span class="pill">${inHier(id) ? 'tier ' + (x.tier ?? '?') : 'outside the hierarchy'}</span><span class="pill">${relKey(x.rel)}</span><span class="pill">${esc((ORIGIN.find(o => o[0] === x.origin) || [0, x.origin])[1])}</span></div>
+    ${x.relSheet ? `<div class="muted" style="font-size:12px;margin-top:4px">Sheet says: “${esc(x.relSheet)}”</div>` : ''}
+    ${x.issues ? `<div class="warnbox">⚠ ${esc(x.issues)}</div>` : ''}
+    <h4>Administrative parents</h4>${li(A.filter(l => l.t === id).map(l => l.f))}
+    <h4>Administrative children</h4>${li(A.filter(l => l.f === id).map(l => l.t))}
+    <h4>Funded by</h4>${li(F.filter(l => l.t === id).map(l => l.f))}
+    <h4>Funds</h4>${li(F.filter(l => l.f === id).map(l => l.t))}
+    <h4>Implementation partners</h4>${li(linksOf(id, 'implementation').map(l => l.f === id ? l.t : l.f))}
+    ${x.note ? `<h4>Note</h4><div style="font-size:13px">${esc(x.note)}</div>` : ''}`;
 }
-function focusNode(id){ if (NET && S.nodes[id]) NET.focus(id, { scale: Math.max(NET.getScale(), 0.9), animation: { duration: 400 } }); }
-function endBreak(){ UI.breaking = false; const b = $('#breakBtn'); if (b){ b.classList.remove('on'); } const n = $('#net'); if (n) n.style.cursor = ''; }
-function endConnect(){ UI.connect = false; if (NET) NET.disableEditMode(); const b = $('#connectBtn'); if (b) b.classList.remove('on'); }
-function dropDialog(c, p){
-  if (p && S.links.some(l => l.c === c && l.p === p)) return toast('It is already under that one');
-  if (p && !canLink(c, p)) return toast('Can’t: that would put it under itself');
-  if (!p && !parentsOf(c).length) return toast('It is already top level');
-  const pt = p ? N(p).tier : null;
-  UI.modal = { type: 'drop', c, p, fixTier: p && pt != null && N(c).tier !== pt + 1 }; render();
-}
-function renderDrop(m){
-  const c = N(m.c), ps = parentsOf(m.c), p = m.p ? N(m.p) : null, nt = p && p.tier != null ? p.tier + 1 : null;
-  return `<div class="modalbg" data-act="modalBg"><div class="card modal">
-    <h2>${p ? `Put “${esc(c.name)}” under “${esc(p.name)}”?` : `Make “${esc(c.name)}” top level?`}</h2>
-    <div class="muted" style="font-size:13px">Now under: ${ps.length ? ps.map(l => `<b>${esc(N(l.p).name)}</b>`).join('; ') : `nothing (top level)`}</div>
-    ${p && nt != null && c.tier !== nt ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="drop-tier" ${m.fixTier ? 'checked' : ''}> Also change its tier from ${c.tier ?? '?'} to ${nt}, to fit under a tier-${p.tier} parent</label>` : ''}
-    <div class="row" style="justify-content:flex-end">
-      <button data-act="modalClose">Cancel</button>
-      ${p ? `${ps.length ? `<button data-act="dropExtra">Add as an extra parent</button>` : ''}<button class="primary" data-act="dropOnly">${ps.length ? 'Move here (replace current parent' + (ps.length > 1 ? 's' : '') + ')' : 'Put it here'}</button>`
-          : `<button class="primary" data-act="dropTop">Remove its parent${ps.length > 1 ? 's' : ''}</button>`}
-    </div></div></div>`;
-}
-function doDrop(kind){
-  const m = UI.modal, c = m.c, p = m.p; UI.modal = null;
-  act(() => {
-    if (kind !== 'extra') S.links = S.links.filter(l => l.c !== c);
-    if (p) linkTo(c, p);
-    if (p && m.fixTier && N(p).tier != null) N(c).tier = N(p).tier + 1;
-  });
-  UI.sel = c; UI.selEdge = null; render();
-  const iss = issues(c); toast(iss.length ? 'Done. Check: ' + iss[0] : 'Done');
-}
-
-/* ---------- bulk add ---------- */
-function openBulk(){ UI.modal = { type: 'bulk', step: 'input', text: '' }; UI.ac = null; render(); setTimeout(() => $('#bulkText')?.focus(), 0); }
-function parseDelim(text){
-  const first = text.split(/\r?\n/)[0] || '', d = first.includes('\t') ? '\t' : ',';
-  const rows = []; let r = [], c = '', q = false;
-  for (let i = 0; i < text.length; i++){
-    const ch = text[i];
-    if (q){ if (ch === '"' && text[i + 1] === '"'){ c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
-    else if (ch === '"' && c === '') q = true;
-    else if (ch === d){ r.push(c); c = ''; }
-    else if (ch === '\n'){ r.push(c); rows.push(r); r = []; c = ''; }
-    else if (ch !== '\r') c += ch;
-  }
-  if (c !== '' || r.length){ r.push(c); rows.push(r); }
-  return rows.map(x => x.map(y => y.trim())).filter(x => x.some(Boolean));
-}
-function matchScore(x, txt){
-  const a = norm(x.name), b = norm(txt);
-  if (a === b) return 1;
-  if (initials(x.name) === b.replace(/ /g, '') && b.length >= 2) return 0.9;
-  return dice(x.name, txt);
-}
-function bulkParse(text){
-  const t = parseDelim(text.replace(/^﻿/, '')); if (!t.length) return [];
-  const h = t[0].map(x => x.toLowerCase());
-  const isHead = h.some(x => /name|tier|parent|institution/.test(x)) && !h.some(x => /^\d$/.test(x));
-  let ci = { name: 0, tier: 1, parent: [2], note: 3 };
-  if (isHead) ci = {
-    name: h.findIndex(x => /name|institution/.test(x) && !/parent/.test(x)),
-    tier: h.findIndex(x => /tier/.test(x) && !/parent/.test(x)),
-    parent: h.map((x, i) => /parent/.test(x) && !/(_|\b)id$/.test(x) ? i : -1).filter(i => i >= 0),
-    note: h.findIndex(x => /note|source|url|link|comment/.test(x)) };
-  if (ci.name < 0) ci.name = 0;
-  const rows = (isHead ? t.slice(1) : t).map(r => ({
-    name: r[ci.name] || '', tierTxt: ci.tier >= 0 ? (r[ci.tier] || '') : '',
-    ptxt: ci.parent.map(i => r[i]).filter(v => v && !isBlank(v)).pop() || '',
-    note: ci.note >= 0 && !isBlank(r[ci.note]) ? r[ci.note] : '' })).filter(r => r.name && !isBlank(r.name));
-  const keys = rows.map(r => norm(r.name)), all = Object.values(S.nodes);
-  rows.forEach((r, i) => {
-    const tn = parseInt(r.tierTxt, 10); r.tier = TIERS.includes(tn) ? tn : null; r.keep = true;
-    const ex = all.find(x => norm(x.name) === keys[i]);
-    r.dup = ex ? ex.id : null; if (ex) r.keep = false;
-    if (keys.indexOf(keys[i]) !== i){ r.keep = false; r.batchDup = true; }
-    const sim = ex ? null : all.map(x => ({ x, s: dice(x.name, r.name) })).filter(o => o.s >= 0.75).sort((a, b) => b.s - a.s)[0];
-    r.similar = sim ? sim.x.id : null;
-    r.parents = isBlank(r.ptxt) ? [] : r.ptxt.split(';').map(x => x.trim()).filter(Boolean).map(txt => {
-      if (S.nodes[txt]) return { txt, v: txt, cands: [] };
-      const k = norm(txt), e = all.find(x => norm(x.name) === k); if (e) return { txt, v: e.id, cands: [] };
-      const bi = keys.indexOf(k); if (bi >= 0 && bi !== i) return { txt, v: 'B:' + bi, cands: [] };
-      const cands = all.map(x => ({ id: x.id, s: matchScore(x, txt) })).filter(o => o.s >= 0.35).sort((a, b) => b.s - a.s).slice(0, 6);
-      return { txt, v: cands[0] && cands[0].s >= 0.7 ? cands[0].id : '', cands: cands.map(o => o.id), guessed: true };
-    });
-  });
-  return rows;
-}
-function renderBulk(m){
-  if (m.step === 'input') return `<div class="modalbg" data-act="modalBg"><div class="card modal wide">
-    <h2>Bulk add institutions</h2>
-    <div class="muted" style="font-size:13px">Paste rows copied from Excel, or load a CSV file. One institution per row, columns
-      <b>name, tier, parent, note</b>. The header row is optional. Tier and note can be empty (an empty tier is set from the parent).
-      Separate several parents with “;”. A parent can be an institution already here, its id (e.g. ${esc(DATA.code)}_014), or another row of the list.</div>
-    <textarea id="bulkText" class="bulktext" placeholder="name&#9;tier&#9;parent&#9;note&#10;DESNZ: Local Net Zero Hubs&#9;2&#9;DESNZ: Net Zero Innovation Portfolio (NZIP)&#9;https://…">${esc(m.text)}</textarea>
-    <div class="row"><button data-act="bulkFile">Load CSV file…</button><span style="flex:1"></span>
-      <button data-act="modalClose">Cancel</button><button class="primary" data-act="bulkPreview">Preview</button></div>
-  </div></div>`;
-  const keepN = m.rows.filter(r => r.keep).length;
-  const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
-  const lab = id => `${N(id).name} (${tierTxt(N(id).tier)})`;
-  const rowsHtml = m.rows.map((r, i) => {
-    const probs = [];
-    if (r.dup) probs.push(`Already listed as “${N(r.dup).name}”`);
-    if (r.batchDup) probs.push('Repeated in this list');
-    if (r.similar) probs.push(`Looks like “${N(r.similar).name}”`);
-    r.parents.forEach(p => { if (!p.v) probs.push(`Parent “${p.txt}” not found: pick one, or leave it out`); else if (p.guessed) probs.push(`“${p.txt}” guessed: check`); });
-    if (r.tier == null) probs.push('Tier: from the parent');
-    const sels = r.parents.map((p, j) => {
-      const ids = [...new Set([p.v && !p.v.startsWith('B:') ? p.v : null, ...p.cands].filter(Boolean))];
-      return `<div class="muted" style="font-size:11px">“${esc(p.txt)}”</div><select data-act="bulkP" data-i="${i}" data-j="${j}">
-        ${opt('', '— leave out —', p.v)}${ids.map(id => opt(id, lab(id), p.v)).join('')}
-        ${m.rows.map((o, k) => k === i ? '' : opt('B:' + k, '(in this list) ' + o.name, p.v)).join('')}</select>`;
-    }).join('') || '<span class="muted">none: top level</span>';
-    return `<tr class="${r.keep ? '' : 'off'}"><td><input type="checkbox" data-act="bulkKeep" data-i="${i}" ${r.keep ? 'checked' : ''}></td>
-      <td>${esc(r.name)}</td>
-      <td><select data-act="bulkTier" data-i="${i}">${opt('', 'auto', r.tier == null ? '' : String(r.tier))}${TIERS.map(t => opt(String(t), String(t), r.tier == null ? '' : String(r.tier))).join('')}</select></td>
-      <td>${sels}</td><td style="font-size:12px">${esc(r.note)}</td>
-      <td style="font-size:12px;color:var(--warn)">${probs.map(esc).join('<br>')}</td></tr>`;
-  }).join('');
-  return `<div class="modalbg" data-act="modalBg"><div class="card modal wide">
-    <h2>Bulk add: check ${m.rows.length} row${m.rows.length === 1 ? '' : 's'}</h2>
-    <div class="muted" style="font-size:13px">Untick rows you don’t want. Check each guessed parent. Rows already listed are unticked.</div>
-    <div class="bulk"><table><thead><tr><th></th><th>Name</th><th>Tier</th><th>Parent(s)</th><th>Note</th><th>Check</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-    <div class="row"><button data-act="bulkBack">Back</button><span style="flex:1"></span>
-      <button data-act="modalClose">Cancel</button><button class="primary" data-act="bulkImport" ${keepN ? '' : 'disabled'}>Add ${keepN} institution${keepN === 1 ? '' : 's'}</button></div>
-  </div></div>`;
-}
-function bulkImport(){
-  const rows = UI.modal.rows, ids = {}, n = rows.filter(r => r.keep).length;
-  if (!n) return toast('Nothing ticked');
-  act(() => {
-    rows.forEach((r, i) => { if (!r.keep) return; const id = newId(); ids[i] = id; S.nodes[id] = { id, name: r.name, tier: r.tier, origin: 'added' }; if (r.note) (S.notes ||= {})[id] = r.note; });
-    rows.forEach((r, i) => { if (!r.keep) return; r.parents.forEach(p => { const pid = p.v.startsWith('B:') ? ids[+p.v.slice(2)] : p.v; if (pid && S.nodes[pid]) linkTo(ids[i], pid); }); });
-    for (let pass = 0; pass < 5; pass++) rows.forEach((r, i) => {
-      if (!r.keep || r.tier != null) return;
-      const ts = parentsOf(ids[i]).map(l => N(l.p).tier).filter(t => t != null);
-      N(ids[i]).tier = ts.length ? Math.min(3, Math.max(...ts) + 1) : parentsOf(ids[i]).length ? null : 0;
-    });
-  });
-  UI.modal = null; UI.sel = ids[rows.findIndex(r => r.keep)]; render(); focusNode(UI.sel);
-  toast(`Added ${n} institution${n === 1 ? '' : 's'}`);
-}
-function openAdd(o){
-  const p = o.parent ? [o.parent] : [];
-  UI.modal = { type: 'add', name: o.name || '', child: o.child || null, pos: o.pos || null, parents: p,
-    tier: p.length ? Math.min(3, (N(p[0]).tier ?? 0) + 1) : 0, autoTier: true, note: '' };
-  UI.ac = null; render(); setTimeout(() => $('#m-name')?.focus(), 0);
-}
-
-/* ---------- autocomplete ---------- */
-function acItems(kind, q){
-  q = norm(q); if (!q) return [];
-  const id = UI.sel;
-  let pool = Object.keys(S.nodes);
-  if (kind === 'parent') pool = pool.filter(p => canLink(id, p));
-  if (kind === 'child') pool = pool.filter(c => canLink(c, id));
-  if (kind === 'find') pool = pool.slice();
-  if (kind === 'mparent') pool = pool.filter(p => !UI.modal.parents.includes(p));
-  return pool.map(p => { const n = norm(N(p).name); return { id: p, label: N(p).name, s: n.startsWith(q) ? 2 : n.includes(q) ? 1.5 : dice(N(p).name, q) }; })
-    .filter(o => o.s >= 0.3).sort((a, b) => b.s - a.s).slice(0, 10);
-}
-function acPick(i){
-  const it = UI.ac && UI.ac.items[i]; if (!it) return;
-  const kind = UI.ac.kind; UI.ac = null;
-  if (kind === 'parent'){ act(() => linkTo(UI.sel, it.id)); const iss = issues(UI.sel); if (iss.length) toast('Check: ' + iss[0]); }
-  else if (kind === 'child'){ act(() => linkTo(it.id, UI.sel)); }
-  else if (kind === 'mparent'){ UI.modal.parents.push(it.id); if (UI.modal.autoTier) UI.modal.tier = Math.min(3, Math.max(...UI.modal.parents.map(p => N(p).tier ?? 0)) + 1); render(); focusAc('mparent'); }
-}
-function focusAc(kind){ const e = $('#ac-' + kind); if (e) e.focus(); }
 
 /* ---------- events ---------- */
-function handle(a, el, ev){
-  const d = el.dataset;
-  switch (a){
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
+  switch (d.act){
     case 'tab': UI.tab = d.k; render(); break;
-    case 'sel': if (d.root) return; if (UI.sel !== d.id || UI.selEdge){ UI.sel = d.id; UI.selEdge = null; UI.ac = null; render(); if (UI.tab === 'map') focusNode(d.id); } break;
-    case 'goto': UI.modal = null; if (UI.tab !== 'tree') UI.tab = 'map'; UI.q = ''; UI.sel = d.id; UI.selEdge = null; render(); focusNode(d.id); break;
-    case 'toggle': ev.stopPropagation(); UI.closed.has(d.k) ? UI.closed.delete(d.k) : UI.closed.add(d.k); render(); break;
-    case 'expandAll': UI.closed.clear(); render(); break;
-    case 'collapseAll': Object.keys(S.nodes).forEach(id => { parentsOf(id).forEach(l => UI.closed.add(id + '@' + l.p)); UI.closed.add(id + '@'); }); render(); break;
-    case 'undo': undo(); break;
-    case 'syncRetry': clearTimeout(SYNC_TIMER); syncStart(); break;
-    case 'forgetCode': try { localStorage.removeItem(PASSKEY()); } catch (e){} location.reload(); break;
-    case 'startOver': {
-      const n = changes().length;
-      if (!n && !Object.keys(S.pos || {}).length) return toast('Nothing to start over: no changes yet');
-      if (!confirm(`Start over? This throws away all ${n} change${n === 1 ? '' : 's'} and any map arranging, and goes back to the Phase 1 hierarchy.\n\nUndo (Ctrl+Z) can still bring it back until you close the page.`)) return;
-      UI.sel = null; UI.selEdge = null; UI.modal = null; UI.ac = null;
-      act(() => { S = clone(BASE); });
-      toast('Started over from the Phase 1 hierarchy'); break; }
-    case 'hintLink': act(() => linkTo(UI.sel, d.p)); { const iss = issues(UI.sel); if (iss.length) toast('Check: ' + iss[0]); } break;
-    case 'unlink': ev.stopPropagation(); if (UI.selEdge === d.c + '>' + d.p) UI.selEdge = null; act(() => unlink(d.c, d.p)); break;
-    case 'fixTier': act(() => N(UI.sel).tier = expectedTier(UI.sel)); break;
-    case 'fixTierRow': ev.stopPropagation(); act(() => N(d.id).tier = expectedTier(d.id)); break;
-    case 'del': if (confirm(`Delete “${N(UI.sel).name}”? Its children move up to the top level unless they have another parent.`)){
-      const id = UI.sel; act(() => { S.links = S.links.filter(l => l.c !== id && l.p !== id); delete S.nodes[id]; if (S.notes) delete S.notes[id]; }); UI.sel = null; render(); } break;
-    case 'addNew': openAdd({ parent: d.parent, name: d.name, child: d.child }); break;
-    case 'bulk': openBulk(); break;
-    case 'bulkFile': $('#fileBulk').click(); break;
-    case 'bulkPreview': { const rows = bulkParse(UI.modal.text || ''); if (!rows.length) return toast('No rows found'); UI.modal.rows = rows; UI.modal.step = 'preview'; render(); break; }
-    case 'bulkBack': UI.modal.step = 'input'; render(); break;
-    case 'bulkImport': bulkImport(); break;
-    case 'dropOnly': doDrop('only'); break;
-    case 'dropExtra': doDrop('extra'); break;
-    case 'dropTop': doDrop('top'); break;
-    case 'zoomIn': NET && NET.moveTo({ scale: NET.getScale() * 1.35 }); break;
-    case 'zoomOut': NET && NET.moveTo({ scale: NET.getScale() / 1.35 }); break;
+    case 'refresh': SIG = ''; load(DS); break;
+    case 'open': ev.preventDefault(); UI.sel = d.id; if (UI.tab !== 'network'){ UI.tab = 'network'; render(); } else { $('#detail').innerHTML = detail(); }
+      if (NET && ND.get(d.id)){ NET.selectNodes([d.id]); NET.focus(d.id, { scale: Math.max(NET.getScale(), 0.9), animation: { duration: 400 } }); } break;
     case 'fit': NET && NET.fit({ animation: { duration: 400 } }); break;
-    case 'relayout': if (confirm('Put every institution back on its tier ring? Positions you dragged are lost (Undo brings them back).')) act(() => { S.pos = {}; }); break;
-    case 'breakMode': if (!NET) return; if (UI.breaking) endBreak(); else { endConnect(); UI.breaking = true; el.classList.add('on'); $('#net').style.cursor = 'crosshair'; toast('Click the link to break'); } break;
-    case 'connect': if (!NET) return; if (UI.connect) endConnect(); else { endBreak(); UI.connect = true; el.classList.add('on'); NET.addEdgeMode(); toast('Drag from an institution to its new parent'); } break;
-    case 'findPick': $('#findlist').innerHTML = ''; $('#find').value = ''; UI.sel = d.id; UI.selEdge = null; render(); focusNode(d.id); break;
-    case 'modalBg': if (ev.target === el) { UI.modal = null; UI.ac = null; render(); } break;
-    case 'modalClose': UI.modal = null; UI.ac = null; render(); break;
-    case 'mUnparent': UI.modal.parents = UI.modal.parents.filter(p => p !== d.p); render(); break;
-    case 'mCreate': {
-      const m = UI.modal, name = m.name.trim(); if (!name) return;
-      if (Object.values(S.nodes).some(x => norm(x.name) === norm(name)) && !confirm(`“${name}” is already listed. Add it anyway?`)) return;
-      let id; act(() => { id = newId(); S.nodes[id] = { id, name, tier: m.tier, origin: 'added' }; m.parents.forEach(p => S.links.push({ c: id, p, src: 'p2' })); if (m.child && S.nodes[m.child]) S.links.push({ c: m.child, p: id, src: 'p2' }); if (m.pos) (S.pos ||= {})[id] = m.pos; if (m.note.trim()) (S.notes ||= {})[id] = m.note.trim(); });
-      UI.modal = null; UI.sel = id; UI.selEdge = null; UI.q = ''; render(); focusNode(id); toast(`Added “${name}”`); break; }
-    case 'acPick': acPick(+d.i); break;
-    case 'exportResults': download(`${DATA.code}_P2_results.csv`, toCSV(exportTable()), 'text/csv'); break;
-    case 'exportEdges': download(`${DATA.code}_P2_links.csv`, toCSV(exportLinks()), 'text/csv'); break;
-    case 'saveProg': download(`${DATA.code}_P2_progress.json`, JSON.stringify({ store: STORE, state: S }), 'application/json'); break;
-    case 'loadProg': $('#fileProg').click(); break;
+    case 'sort': UI.sort = { k: d.k, asc: UI.sort.k === d.k ? !UI.sort.asc : true }; render(); break;
+    case 'lsort': UI.lsort = { k: d.k, asc: UI.lsort.k === d.k ? !UI.lsort.asc : true }; render(); break;
+    case 'changeUser': ev.preventDefault(); askName(() => {}); break;
+    case 'forgetCode': try { localStorage.removeItem(PASSKEY); } catch (e){} location.reload(); break;
   }
-}
-document.addEventListener('click', ev => { const el = ev.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT') return; handle(el.dataset.act, el, ev); });
+});
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.dataset.act === 'setTier'){ const v = t.value === '' ? null : +t.value; act(() => N(UI.sel).tier = v); }
-  else if (t.id === 'rename'){ const v = t.value.trim(); if (v && v !== N(UI.sel).name) act(() => N(UI.sel).name = v); }
-  else if (t.id === 'note'){ const v = t.value.trim(); act(() => { S.notes ||= {}; if (v) S.notes[UI.sel] = v; else delete S.notes[UI.sel]; }); }
-  else if (t.dataset.act === 'bulkKeep'){ UI.modal.rows[+t.dataset.i].keep = t.checked; render(); }
-  else if (t.dataset.act === 'bulkTier'){ UI.modal.rows[+t.dataset.i].tier = t.value === '' ? null : +t.value; render(); }
-  else if (t.dataset.act === 'bulkP'){ const p = UI.modal.rows[+t.dataset.i].parents[+t.dataset.j]; p.v = t.value; p.guessed = false; render(); }
-  else if (t.id === 'drop-tier'){ UI.modal.fixTier = t.checked; }
-  else if (t.id === 'm-tier'){ UI.modal.tier = +t.value; UI.modal.autoTier = false; render(); }
+  if (t.id === 'dsSel'){ UI.sel = null; SIG = ''; if (NET){ NET.destroy(); NET = null; } load(t.value); }
+  else if (t.id === 'auto'){ if (t.checked) poll(); }
+  else if (t.id === 'relF'){ UI.relF = t.value; render(); } else if (t.id === 'origF'){ UI.origF = t.value; render(); } else if (t.id === 'typeF'){ UI.typeF = t.value; render(); }
+  else if (t.dataset.showl != null){ UI.showL[t.dataset.showl] = t.checked; syncNet(); }
+  else if (t.dataset.shown != null){ UI.showN[t.dataset.shown] = t.checked; syncNet(); }
+  else if (t.id === 'find'){ const x = Object.values(D.nodes).find(n => n.name === t.value); if (x){ const a = document.createElement('a'); a.dataset.act = 'open'; a.dataset.id = x.id; document.body.appendChild(a); a.click(); a.remove(); t.value = ''; } }
 });
-document.addEventListener('input', ev => {
-  const t = ev.target;
-  if (t.id === 'find'){
-    const items = acItems('find', t.value);
-    $('#findlist').innerHTML = t.value.trim() ? `<div class="aclist">${items.map(it => `<div data-act="findPick" data-id="${esc(it.id)}"><span class="tier">${tierTxt(N(it.id).tier)}</span><span>${esc(it.label)}</span></div>`).join('') || '<div class="muted">No match</div>'}</div>` : '';
-    return;
-  }
-  if (t.id === 'bulkText'){ UI.modal.text = t.value; return; }
-  if (t.id === 'q'){ UI.q = t.value; const pos = t.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
-  else if (t.dataset.ac){ const kind = t.dataset.ac, v = t.value, pos = t.selectionStart; UI.ac = v.trim() ? { kind, items: acItems(kind, v), i: 0 } : null; render(); const e = $('#ac-' + kind); e.value = v; e.focus(); e.setSelectionRange(pos, pos); }
-  else if (t.id === 'm-name'){ UI.modal.name = t.value; const pos = t.selectionStart; render(); const e = $('#m-name'); e.focus(); e.setSelectionRange(pos, pos); }
-  else if (t.id === 'm-note'){ UI.modal.note = t.value; }
-});
-document.addEventListener('keydown', ev => {
-  const t = ev.target;
-  if (t.dataset && t.dataset.ac && UI.ac){
-    if (ev.key === 'ArrowDown'){ UI.ac.i = Math.min(UI.ac.items.length - 1, UI.ac.i + 1); ev.preventDefault(); const v = t.value, k = t.dataset.ac; render(); const e = $('#ac-' + k); e.value = v; e.focus(); }
-    else if (ev.key === 'ArrowUp'){ UI.ac.i = Math.max(0, UI.ac.i - 1); ev.preventDefault(); const v = t.value, k = t.dataset.ac; render(); const e = $('#ac-' + k); e.value = v; e.focus(); }
-    else if (ev.key === 'Enter'){ ev.preventDefault(); acPick(UI.ac.i); }
-    else if (ev.key === 'Escape'){ UI.ac = null; render(); }
-    return;
-  }
-  if (t.id === 'find' && ev.key === 'Enter'){ const f = $('#findlist [data-act="findPick"]'); if (f) handle('findPick', f, ev); return; }
-  if (ev.key === 'Escape' && UI.connect){ endConnect(); return; }
-  if (ev.key === 'Escape' && UI.breaking){ endBreak(); return; }
-  if (ev.key === 'Escape' && UI.modal){ UI.modal = null; render(); return; }
-  if ((ev.key === 'Delete' || ev.key === 'Backspace') && UI.selEdge && !UI.modal && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)){
-    ev.preventDefault(); const [c, p] = UI.selEdge.split('>'); UI.selEdge = null; act(() => unlink(c, p)); toast('Link removed'); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(t.tagName)){ ev.preventDefault(); undo(); }
+document.addEventListener('input', ev => { const t = ev.target; if (t.id === 'q'){ UI.q = t.value; const p = t.selectionStart; render(); const e = $('#q'); e.focus(); e.setSelectionRange(p, p); } });
+document.addEventListener('mousemove', ev => {
+  const h = ev.target.closest && ev.target.closest('[data-tip]'), tip = $('#tip');
+  if (!h || !h.dataset.tip){ tip.classList.add('hidden'); return; }
+  tip.textContent = h.dataset.tip; tip.classList.remove('hidden');
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
 });
 
-/* drag and drop: drop onto a parent = move there (Alt = add as an extra parent); drop on the root row = top level */
-document.addEventListener('dragstart', ev => { const el = ev.target.closest && ev.target.closest('.node[draggable]'); if (!el) return; UI.drag = { id: el.dataset.id, ctx: el.dataset.ctx }; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', el.dataset.id); });
-document.addEventListener('dragover', ev => { const el = ev.target.closest && ev.target.closest('.node'); if (!el || !UI.drag) return; ev.preventDefault(); document.querySelectorAll('.node.drop').forEach(n => n.classList.remove('drop')); el.classList.add('drop'); });
-document.addEventListener('dragleave', ev => { const el = ev.target.closest && ev.target.closest('.node'); if (el) el.classList.remove('drop'); });
-document.addEventListener('drop', ev => {
-  const el = ev.target.closest && ev.target.closest('.node'); const dr = UI.drag; UI.drag = null;
-  if (!el || !dr) return; ev.preventDefault();
-  const to = el.dataset.root ? '' : el.dataset.id, from = dr.ctx || '';
-  if (to === dr.id || to === from) return render();
-  if (!to){ moveTo(dr.id, from, ''); return; }
-  if (ev.altKey){ if (!canLink(dr.id, to)) return toast('Can’t: already there, or it would put it under itself'); act(() => linkTo(dr.id, to)); toast('Added as an extra parent'); }
-  else moveTo(dr.id, from, to);
-});
-document.addEventListener('dragend', () => { UI.drag = null; document.querySelectorAll('.node.drop').forEach(n => n.classList.remove('drop')); });
-
-$('#fileBulk').addEventListener('change', async ev => {
-  const f = ev.target.files[0]; if (!f) return; ev.target.value = '';
-  UI.modal.text = await f.text(); const rows = bulkParse(UI.modal.text);
-  if (!rows.length){ render(); return toast('No rows found in that file'); }
-  UI.modal.rows = rows; UI.modal.step = 'preview'; render();
-});
-$('#fileProg').addEventListener('change', async ev => {
-  const f = ev.target.files[0]; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (!o.state || !o.state.nodes) throw 0;
-    if (o.store !== STORE && !confirm('This progress file was made from different Phase 1 data. Load it anyway?')) return;
-    act(() => { S = o.state; }); toast('Progress loaded');
-  } catch (e){ toast('That isn’t a progress file'); }
-  ev.target.value = '';
-});
-
-/* ---------- unlock ---------- */
-const PASSKEY = () => 'tierPixie-pass:' + EMBED.dataset;
+/* ---------- access: the same lock screen as the editors (name + access code) ---------- */
+const PASSKEY = 'tierPixie-pass:viewer', USERKEY = 'tierPixie-user';
+let USER = ''; try { USER = localStorage.getItem(USERKEY) || ''; } catch (e){}
+let LOCK_THEN = null;
+function setUser(n){ USER = n.trim().replace(/\s+/g, ' ').slice(0, 60); try { localStorage.setItem(USERKEY, USER); } catch (e){} $('#who').textContent = USER; $('#who').title = `Viewing as ${USER}. Not you? Click to change.`; }
+function askName(then){
+  LOCK_THEN = then; $('#lockCode').classList.add('hidden'); $('#lockErr').textContent = '';
+  $('#lockMsg').textContent = 'Who is viewing? Type your name to continue.'; $('#lockBtn').textContent = 'Continue';
+  $('#lockName').value = USER; $('#lock').classList.remove('hidden'); $('#lockName').focus();
+}
 async function decrypt(pass){
   const b = x => Uint8Array.from(atob(x), c => c.charCodeAt(0)), e = EMBED.enc;
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
   const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(e.salt), iterations: e.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(e.iv) }, k, b(e.ct))));
 }
+function begin(src){ SRC = src; startPolling(); if (!SRC){ $('#auto').closest('label').classList.add('hidden'); $('#demo').textContent = `Demo build: a fixed snapshot (${EMBED.demo.dataset}, from an unlocked test build), not the live results sheet.`; $('#demo').classList.remove('hidden'); } load(null); }
+$('#lockForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const nm = $('#lockName').value.trim(); $('#lockErr').textContent = '';
+  if (!nm){ $('#lockErr').textContent = 'Type your name first.'; $('#lockName').focus(); return; }
+  if (LOCK_THEN){ setUser(nm); $('#lock').classList.add('hidden'); const f = LOCK_THEN; LOCK_THEN = null; f(); return; }
+  const raw = $('#lockPass').value; $('#lockBtn').disabled = true; $('#lockBtn').textContent = 'Checking…';
+  let o = null, pass = raw;
+  for (const p of [...new Set([raw, raw.trim()])]){ try { o = await decrypt(p); pass = p; break; } catch (e){} }
+  if (o){ if ($('#lockRemember').checked){ try { localStorage.setItem(PASSKEY, pass); } catch (e){} } setUser(nm); $('#lock').classList.add('hidden'); begin(o.src); }
+  else { $('#lockErr').textContent = '✕ That code didn’t work. Check it and try again.'; $('#lockPass').select(); }
+  $('#lockBtn').disabled = false; $('#lockBtn').textContent = 'Unlock';
+});
 async function boot(){
-  if (!EMBED.enc) return start(EMBED.data, null);
+  if (!EMBED.enc){ if (USER){ setUser(USER); return begin(null); } return askName(() => begin(null)); }
   $('#forgetBtn').classList.remove('hidden');
   const lock = $('#lock'); lock.classList.remove('hidden');
   if (!window.crypto || !crypto.subtle){ $('#lockErr').textContent = 'This browser can’t decrypt here. Open the page over https or from your computer.'; return; }
-  let saved = null; try { saved = localStorage.getItem(PASSKEY()); } catch (e){}
-  if (saved){ try { const o = await decrypt(saved); lock.classList.add('hidden'); return start(o.data, o.sync); } catch (e){} }
-  $('#lockPass').focus();
-  $('#lockForm').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const raw = $('#lockPass').value; $('#lockErr').textContent = ''; $('#lockBtn').disabled = true; $('#lockBtn').textContent = 'Checking…';
-    let o = null, pass = raw;
-    for (const p of [...new Set([raw, raw.trim()])]){ try { o = await decrypt(p); pass = p; break; } catch (e){} }
-    if (o){
-      if ($('#lockRemember').checked){ try { localStorage.setItem(PASSKEY(), pass); } catch (e){} }
-      lock.classList.add('hidden'); start(o.data, o.sync);
-    } else { $('#lockErr').textContent = '✕ That code didn’t work. Check it and try again.'; $('#lockPass').select(); }
-    $('#lockBtn').disabled = false; $('#lockBtn').textContent = 'Unlock';
-  });
+  let saved = null; try { saved = localStorage.getItem(PASSKEY); } catch (e){}
+  if (saved){ try { const o = await decrypt(saved); if (USER){ lock.classList.add('hidden'); setUser(USER); return begin(o.src); } return askName(() => begin(o.src)); } catch (e){} }
+  $('#lockName').value = USER; (USER ? $('#lockPass') : $('#lockName')).focus();
 }
 boot();
 </script>
