@@ -151,7 +151,7 @@ div.vis-tooltip{position:absolute;visibility:hidden;padding:5px 8px;white-space:
 //# sourceMappingURL=vis-network.min.js.map
 </script>
 <script>
-const EMBED = {"enc": {"salt": "AkdJMfuziVgnoks8rapowA==", "iv": "9NrAPOvnD5IcoPL9", "ct": "kMnAbFyrQMuoO/5g4MsTgunLSW3yKfZaYWPDIl+JQDD8QaeMvWCfOxLzQgw3xsb43vM9Fu93ZbFkoKG3mqeAeJKCJBffnlDh+DCob/i7UnLckW/V8ezg28oRKqi6BlG+62QnvVW5XSoKHQaWfzVkZ1bVVvxIBr17WXee/WKkOwyYdq1rkZsMFBxnQ/eM0PLn2fFN8+oeGDUHRkw4t0Lmxue1esomCkYPHH26DTT35PLXJ9bpmSi8c/p/oOWEmZ/UNQ==", "iter": 250000}};
+const EMBED = {"enc": {"salt": "KVmpuGuCYwwT40rNUyRQVQ==", "iv": "sPYdjIT02a5mntbF", "ct": "FtC7AmcGM/zhtrXHdVSEelE2yBY4p8hxm7hnNnePFfox0/BHeNzfl+seERsfizI8FHUoDm52OJi2EIeOvhQFx8dEZrxfGPoax2aro2WU3SxSJ79av7SEga3684mgk2elOrNCvlIzz+/6RzHQyL2OkGzZduXQZCokjCwVuHU7HswqijdVbS6nbTF8iVF+vFr7gic7ny16lJQbmZau08L/N2AtwGrlerZLdxjMJCgu7RCXF2ZB+k2wJCDdZ+ZT+O9mIA==", "iter": 250000}};
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const blank = v => v == null || /^\s*(NA|)\s*$/.test(String(v));
@@ -166,6 +166,9 @@ const relOf = r => REL.find(x => x[0] === r) || REL[3];
 let SRC = null;   // {url, token} or null in a demo build
 let LIST = [], DS = null, D = null, FETCHED = null, TIMER = null, CHECKED = null, BUSY = false, SIG = '';
 const POLL_MS = 15000;
+// datasets offered in the dropdown: only the network editors' (<XX>_P2N) with a results tab.
+// Phase 1 (UK, DE…), the retired Phase 2 pages (_P2, _P2E) and test rows stay in the Sheet but aren't shown.
+const listed = d => d.tabs && d.tabs.includes('results') && /^[A-Z]{2}_P2N$/.test(String(d.dataset));
 const UI = { tab: 'overview', sel: null, q: '', relF: '', origF: '', typeF: '', sort: { k: 'unique_id', asc: true }, lsort: { k: 'type', asc: true },
   showL: { administrative: true, funding: true, implementation: true }, showN: { public: true, private: true, hybrid: true, '': true, original: true, inferred: true, partner: true, added: true } };
 
@@ -182,11 +185,11 @@ async function load(ds){
   try {
     let r;
     if (!SRC){ r = { datasets: [EMBED.demo.progress], ...EMBED.demo }; }
-    else if (!ds){ r = await api({}); LIST = (r.datasets || []).filter(d => d.tabs && d.tabs.includes('results'));
+    else if (!ds){ r = await api({}); LIST = (r.datasets || []).filter(listed);
       LIST.sort((a, b) => (b.tabs.includes('links') - a.tabs.includes('links')) || String(a.dataset).localeCompare(b.dataset));
       if (!LIST.length) throw new Error('no results in the sheet yet'); ds = (LIST.find(d => d.tabs.includes('links')) || LIST[0]).dataset; r = await api({ dataset: ds }); }
     else r = await api({ dataset: ds });
-    if (r.datasets) LIST = SRC ? r.datasets.filter(d => d.tabs && d.tabs.includes('results')) : r.datasets;
+    if (r.datasets) LIST = SRC ? r.datasets.filter(listed) : r.datasets;
     DS = r.dataset || ds; FETCHED = CHECKED = new Date();
     const sig = JSON.stringify([r.results, r.links, r.decisions, r.log]);
     if (sig === SIG && D){ D.progress = build(r).progress; stamp(); return; }   // nothing new: keep the page as it is
@@ -227,7 +230,7 @@ async function poll(){
   BUSY = true;
   try {
     const r = await api({}), d = (r.datasets || []).find(x => x.dataset === DS);
-    LIST = (r.datasets || []).filter(x => x.tabs && x.tabs.includes('results')); CHECKED = new Date();
+    LIST = (r.datasets || []).filter(listed); CHECKED = new Date();
     if (d && String(d.saved) !== String(D.progress.saved)) await load(DS); else { if (d) D.progress = d; stamp(); }
   } catch (e){ $('#stamp').innerHTML = `<span style="color:var(--bad);font-weight:600">⚠ Can’t reach the results sheet</span> · retrying`; }
   BUSY = false;
